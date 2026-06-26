@@ -1,0 +1,24 @@
+# Shared risk constants — match Phase 5 primary scenario
+
+transaction_cost_bps: 10
+slippage_bps: 10
+
+# Phase 5 pass conditions (for reporting verdict)
+pass_conditions:
+  min_annualized_return: 0.50
+  max_drawdown: -0.20
+  min_return_retained: 0.40
+  min_dd_reduction: 0.40
+  sharpe_must_beat_baseline: true
+  calmar_must_beat_baseline: true
+  max_top5_day_contribution: 0.50
+
+# Phase 4 static basket baseline (source of truth for comparisons)
+baseline:
+  strategy: static_emerging_tech_plus_energy
+  annualized_return: 1.2344
+  max_drawdown: -0.3585
+  sharpe: 0.5159
+  window_start: "2024-06-06"
+  window_end: "2026-06-05"
+  initial_cash: 100000.0

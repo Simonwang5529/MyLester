@@ -1,0 +1,40 @@
+# Frozen strategy rules — Phase 5.1 audited. Do not modify.
+# To experiment: create hybrid__full_v2_aggressive_v2, etc.
+
+frozen_strategies:
+  - hybrid__full_v2_aggressive      # phase5_1_frozen — do not modify
+  - hybrid__vol20_basket50ma_dd10   # phase5_1_frozen — do not modify
+
+retired_strategies:
+  - hybrid__vol20_dd10              # Pareto-dominated by hybrid__full_v2_aggressive (Phase 5.1 Audit 10)
+
+strategies:
+  hybrid__full_v2_aggressive:
+    phase: phase5_1_frozen
+    basket: et_plus_energy
+    rebalance_freq: monthly
+    vol_target: 0.30
+    vol_window: 20
+    trend_filter: basket_gt_20ma
+    on_fail_exposure: 0.50
+    dd_reduce_threshold: -0.12
+    dd_exit_threshold: -0.20
+    dd_reduce_exposure: 0.50
+    dd_exit_exposure: 0.00
+    dd_reentry_days: 10
+    dd_reentry_exposure: 1.00
+
+  hybrid__vol20_basket50ma_dd10:
+    phase: phase5_1_frozen
+    basket: et_plus_energy
+    rebalance_freq: monthly
+    vol_target: 0.20
+    vol_window: 40
+    trend_filter: basket_gt_50ma
+    on_fail_exposure: 0.00
+    dd_reduce_threshold: -0.08
+    dd_exit_threshold: -0.12
+    dd_reduce_exposure: 0.50
+    dd_exit_exposure: 0.00
+    dd_reentry_days: 10
+    dd_reentry_exposure: 0.75

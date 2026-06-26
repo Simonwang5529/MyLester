@@ -1,0 +1,37 @@
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.venv-test/
+venv/
+.env
+build/
+dist/
+.coverage
+htmlcov/
+*.db
+*.sqlite3
+*.pid
+.DS_Store
+**/.DS_Store
+.Rhistory
+.local/
+tmp/
+runtime/shadow_live/
+runtime/outputs/
+uv.lock
+.codegraph/
+
+# Playwright MCP snapshot cache (tool artifact)
+.playwright-mcp/
+
+# Oversized generated backtest replay outputs (exceed GitHub 100MB file limit)
+runtime/core_extended_split_2024_2026/
+phase5_outputs/
+runtime/expanded_universe_2024_2026_15pct/
+runtime/base_universe_2024_2026_15pct/
+MYPEICE_wip_generated_*/

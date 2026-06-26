@@ -1,0 +1,109 @@
+version: core_universe_v1
+objective: "Core names eligible for Phase 13 Top3 ranking, ACTIONABLE_SMALL_TRADE, and shadow-live paper entries."
+freeze_note: "Phase 13D engine freeze: this file changes universe eligibility only, not factors, ranking math, risk protocol, or execution protocol."
+names:
+  - ticker: NVDA
+    layer: L1
+    reason: "AI infrastructure core"
+  - ticker: MSFT
+    layer: L1
+    reason: "hyperscaler AI capex wallet"
+  - ticker: META
+    layer: L1
+    reason: "hyperscaler AI capex wallet"
+  - ticker: ORCL
+    layer: L1
+    reason: "cloud and AI infrastructure wallet"
+  - ticker: AMD
+    layer: L1
+    reason: "AI semiconductor core"
+  - ticker: AVGO
+    layer: L1
+    reason: "AI infrastructure core"
+  - ticker: MRVL
+    layer: L1
+    reason: "MRVL regression and AI infrastructure coverage"
+  - ticker: ARM
+    layer: L1
+    reason: "AI semiconductor architecture"
+  - ticker: TSM
+    layer: L1
+    reason: "AI foundry and advanced packaging backbone"
+  - ticker: ANET
+    layer: L1
+    reason: "AI networking quality"
+  - ticker: ALAB
+    layer: L1
+    reason: "AI infrastructure momentum"
+  - ticker: CRDO
+    layer: L1
+    reason: "AI networking and interconnect quality"
+  - ticker: SMCI
+    layer: L1
+    reason: "AI server high beta"
+  - ticker: DELL
+    layer: L1
+    reason: "server and AI infrastructure exposure"
+  - ticker: ETN
+    layer: L1
+    reason: "power infrastructure core"
+  - ticker: PWR
+    layer: L1
+    reason: "power infrastructure core"
+  - ticker: CEG
+    layer: L1
+    reason: "power and nuclear infrastructure core"
+  - ticker: VST
+    layer: L1
+    reason: "power infrastructure quality"
+  - ticker: VRT
+    layer: L1
+    reason: "AI datacenter power, cooling, and liquid cooling core"
+  - ticker: MPWR
+    layer: L1
+    reason: "AI server power management, low correlation to GPU complex"
+  - ticker: SMR
+    layer: L1
+    reason: "nuclear power growth"
+  - ticker: PLTR
+    layer: L1
+    reason: "AI software core"
+  - ticker: CRWD
+    layer: L1
+    reason: "cybersecurity growth quality"
+  - ticker: PANW
+    layer: L1
+    reason: "cybersecurity quality"
+  - ticker: RKLB
+    layer: L1
+    reason: "space launch and systems, closest public SpaceX comp"
+  - ticker: ASTS
+    layer: L1
+    reason: "direct-to-cell satellite, highest beta to space sentiment"
+  - ticker: SPCX
+    layer: L1
+    reason: "SpaceX Nasdaq listing 2026-06-12, space sector anchor"
+  - ticker: MU
+    layer: L1
+    reason: "HBM and AI memory core"
+  - ticker: WDC
+    layer: L1
+    reason: "HDD nearline storage for AI data lakes"
+  - ticker: CLS
+    layer: L2
+    reason: "AI infrastructure bottleneck: AI server and datacenter hardware manufacturing capacity"
+  - ticker: COHR
+    layer: L2
+    reason: "AI infrastructure bottleneck: optical interconnect, lasers, and silicon photonics exposure"
+  - ticker: LITE
+    layer: L2
+    reason: "AI infrastructure bottleneck: optical modules, lasers, and CPO/NPO interconnect exposure"
+  - ticker: GLW
+    layer: L2
+    reason: "AI infrastructure bottleneck: fiber and physical datacenter interconnect layer"
+  - ticker: MYRG
+    layer: L2
+    reason: "AI infrastructure bottleneck: grid interconnect and power delivery construction"
+  - ticker: MOD
+    layer: L2
+    reason: "AI infrastructure bottleneck: datacenter thermal management and cooling capacity"

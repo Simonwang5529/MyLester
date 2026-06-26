@@ -1,0 +1,99 @@
+# Frozen basket definitions — Phase 5 source of truth
+# Do not modify. Add new baskets as new named entries.
+
+baskets:
+  et_plus_energy:
+    description: "Primary basket: Emerging Tech + Energy (OKLO)"
+    status: active
+    tickers:
+      - NVDA
+      - AMD
+      - AVGO
+      - CRDO
+      - SMCI
+      - ALAB
+      - VRT
+      - MSFT
+      - GOOGL
+      - AAPL
+      - AMZN
+      - META
+      - TSLA
+      - PLTR
+      - APP
+      - RBRK
+      - NU
+      - HIMS
+      - IONQ
+      - RGTI
+      - QBTS
+      - RKLB
+      - ASTS
+      - OKLO
+
+  et_only:
+    description: "Emerging Tech only (no energy)"
+    status: optional
+    tickers:
+      - NVDA
+      - AMD
+      - AVGO
+      - CRDO
+      - SMCI
+      - ALAB
+      - VRT
+      - MSFT
+      - GOOGL
+      - AAPL
+      - AMZN
+      - META
+      - TSLA
+      - PLTR
+      - APP
+      - RBRK
+      - NU
+      - HIMS
+      - IONQ
+      - RGTI
+      - QBTS
+      - RKLB
+      - ASTS
+
+  et_plus_energy_power:
+    description: "Extended basket: ET + Energy + Power/Grid proxy"
+    status: optional
+    tickers:
+      - NVDA
+      - AMD
+      - AVGO
+      - CRDO
+      - SMCI
+      - ALAB
+      - VRT
+      - MSFT
+      - GOOGL
+      - AAPL
+      - AMZN
+      - META
+      - TSLA
+      - PLTR
+      - APP
+      - RBRK
+      - NU
+      - HIMS
+      - IONQ
+      - RGTI
+      - QBTS
+      - RKLB
+      - ASTS
+      - OKLO
+      - VST
+      - NRG
+      - CEG
+
+benchmarks:
+  - QQQ
+  - SPY
+  - SMH
+  - XLK
+  - XLE

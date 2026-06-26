@@ -1,0 +1,1531 @@
+{
+  "next_observation_time": "2026-06-25T09:36:00-04:00",
+  "status": "waiting_for_regular_session",
+  "wait_seconds": 29649
+}
+{
+  "next_observation_time": "2026-06-25T09:36:00-04:00",
+  "status": "waiting_for_regular_session",
+  "wait_seconds": 28395
+}
+{
+  "baseline": {
+    "blocked": null,
+    "confirmed": null,
+    "daily_verdict": null,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13",
+    "paper_trades_closed": null,
+    "paper_trades_opened": null
+  },
+  "candidate_summary": {
+    "candidate_count": 74,
+    "candidates_json": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/phase13_candidates.json",
+    "daily_selector_artifact": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/daily_selector_artifacts/daily_selector_2026-06-25.json",
+    "scorecard_refresh": {
+      "candidate_count": 81,
+      "latest_as_of": "2026-06-23",
+      "reason": "scorecard_stale",
+      "refreshed": true,
+      "refreshed_as_of": "2026-06-25",
+      "required_as_of": "2026-06-25"
+    },
+    "skipped_count": 14,
+    "source": "opportunity_candidate_snapshots"
+  },
+  "challenger": {
+    "blocked": null,
+    "confirmed": null,
+    "daily_verdict": null,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+    "paper_trades_closed": null,
+    "paper_trades_opened": null
+  },
+  "run_timestamp": "2026-06-25T13:35:57.994848+00:00",
+  "same_start_comparison": {
+    "anchor": {
+      "baseline_dir": "runtime/shadow_live/phase13",
+      "challenger_dir": "runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+      "challenger_profile": "green_rank2_no_chase",
+      "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+      "created": true,
+      "reason": "first regular-session same-start buyday challenger observation",
+      "started_at": "2026-06-25T13:35:57.994848+00:00"
+    },
+    "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+    "comparison_start_source": "challenger_buyday_entry_same_start_anchor.json:comparison_start",
+    "deltas": {
+      "buy_count_delta": 0,
+      "open_position_count_delta": 0,
+      "realized_pnl_delta": 0.0,
+      "total_pnl_delta": 0.0,
+      "unrealized_pnl_delta": 0.0
+    },
+    "interpretation": "no_same_start_trades_yet",
+    "promotion_gate": {
+      "checks": {
+        "challenger_total_pnl_non_negative": true,
+        "extra_losing_episodes_within_limit": true,
+        "min_challenger_buys": false,
+        "min_trading_days": false,
+        "positive_total_pnl_delta": false,
+        "worst_episode_loss_within_limit": true
+      },
+      "failed_checks": [
+        "min_trading_days",
+        "min_challenger_buys",
+        "positive_total_pnl_delta"
+      ],
+      "max_extra_losing_episodes_allowed": 1,
+      "max_worst_episode_loss_allowed": -150.0,
+      "min_challenger_buys_required": 3,
+      "min_trading_days_required": 5,
+      "reason": "Fresh same-start paper evidence is required before replacing vwap_only.",
+      "status": "insufficient_paper_evidence"
+    }
+  },
+  "status": "updated"
+}
+{
+  "completed_runs": 1,
+  "sleep_seconds": 1800,
+  "status": "waiting_for_next_same_start_observation"
+}
+{
+  "baseline": {
+    "blocked": null,
+    "confirmed": null,
+    "daily_verdict": null,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13",
+    "paper_trades_closed": null,
+    "paper_trades_opened": null
+  },
+  "candidate_summary": {
+    "candidate_count": 74,
+    "candidates_json": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/phase13_candidates.json",
+    "daily_selector_artifact": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/daily_selector_artifacts/daily_selector_2026-06-25.json",
+    "scorecard_refresh": {
+      "latest_as_of": "2026-06-25",
+      "reason": "scorecard_fresh",
+      "refreshed": false,
+      "required_as_of": "2026-06-25"
+    },
+    "skipped_count": 13,
+    "source": "opportunity_candidate_snapshots"
+  },
+  "challenger": {
+    "blocked": null,
+    "confirmed": null,
+    "daily_verdict": null,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+    "paper_trades_closed": null,
+    "paper_trades_opened": null
+  },
+  "run_timestamp": "2026-06-25T13:57:45.987549+00:00",
+  "same_start_comparison": {
+    "anchor": {
+      "baseline_dir": "runtime/shadow_live/phase13",
+      "challenger_dir": "runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+      "challenger_profile": "green_rank2_no_chase",
+      "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+      "created": false,
+      "reason": "first regular-session same-start buyday challenger observation",
+      "started_at": "2026-06-25T13:35:57.994848+00:00"
+    },
+    "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+    "comparison_start_source": "challenger_buyday_entry_same_start_anchor.json:comparison_start",
+    "deltas": {
+      "buy_count_delta": 0,
+      "open_position_count_delta": 0,
+      "realized_pnl_delta": 0.0,
+      "total_pnl_delta": 0.0,
+      "unrealized_pnl_delta": 0.0
+    },
+    "interpretation": "no_same_start_trades_yet",
+    "promotion_gate": {
+      "checks": {
+        "challenger_total_pnl_non_negative": true,
+        "extra_losing_episodes_within_limit": true,
+        "min_challenger_buys": false,
+        "min_trading_days": false,
+        "positive_total_pnl_delta": false,
+        "worst_episode_loss_within_limit": true
+      },
+      "failed_checks": [
+        "min_trading_days",
+        "min_challenger_buys",
+        "positive_total_pnl_delta"
+      ],
+      "max_extra_losing_episodes_allowed": 1,
+      "max_worst_episode_loss_allowed": -150.0,
+      "min_challenger_buys_required": 3,
+      "min_trading_days_required": 5,
+      "reason": "Fresh same-start paper evidence is required before replacing vwap_only.",
+      "status": "insufficient_paper_evidence"
+    }
+  },
+  "status": "updated"
+}
+{
+  "completed_runs": 1,
+  "sleep_seconds": 1800,
+  "status": "waiting_for_next_same_start_observation"
+}
+{
+  "baseline": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_only",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": null,
+    "green_reclaim_reject_chasing": false,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "candidate_summary": {
+    "candidate_count": 74,
+    "candidates_json": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/phase13_candidates.json",
+    "daily_selector_artifact": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/daily_selector_artifacts/daily_selector_2026-06-25.json",
+    "scorecard_refresh": {
+      "latest_as_of": "2026-06-25",
+      "reason": "scorecard_fresh",
+      "refreshed": false,
+      "required_as_of": "2026-06-25"
+    },
+    "skipped_count": 13,
+    "source": "opportunity_candidate_snapshots"
+  },
+  "challenger": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_or_green_reclaim",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": 2,
+    "green_reclaim_reject_chasing": true,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "run_timestamp": "2026-06-25T14:05:06.403197+00:00",
+  "same_start_comparison": {
+    "anchor": {
+      "baseline_dir": "runtime/shadow_live/phase13",
+      "challenger_dir": "runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+      "challenger_profile": "green_rank2_no_chase",
+      "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+      "created": false,
+      "reason": "first regular-session same-start buyday challenger observation",
+      "started_at": "2026-06-25T13:35:57.994848+00:00"
+    },
+    "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+    "comparison_start_source": "challenger_buyday_entry_same_start_anchor.json:comparison_start",
+    "deltas": {
+      "buy_count_delta": 0,
+      "open_position_count_delta": 0,
+      "realized_pnl_delta": 0.0,
+      "total_pnl_delta": 0.0,
+      "unrealized_pnl_delta": 0.0
+    },
+    "interpretation": "no_same_start_trades_yet",
+    "promotion_gate": {
+      "checks": {
+        "challenger_total_pnl_non_negative": true,
+        "extra_losing_episodes_within_limit": true,
+        "min_challenger_buys": false,
+        "min_trading_days": false,
+        "positive_total_pnl_delta": false,
+        "worst_episode_loss_within_limit": true
+      },
+      "failed_checks": [
+        "min_trading_days",
+        "min_challenger_buys",
+        "positive_total_pnl_delta"
+      ],
+      "max_extra_losing_episodes_allowed": 1,
+      "max_worst_episode_loss_allowed": -150.0,
+      "min_challenger_buys_required": 3,
+      "min_trading_days_required": 5,
+      "reason": "Fresh same-start paper evidence is required before replacing vwap_only.",
+      "status": "insufficient_paper_evidence"
+    }
+  },
+  "status": "updated"
+}
+{
+  "completed_runs": 1,
+  "sleep_seconds": 1800,
+  "status": "waiting_for_next_same_start_observation"
+}
+{
+  "baseline": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_only",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": null,
+    "green_reclaim_reject_chasing": false,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "candidate_summary": {
+    "candidate_count": 74,
+    "candidates_json": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/phase13_candidates.json",
+    "daily_selector_artifact": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/daily_selector_artifacts/daily_selector_2026-06-25.json",
+    "scorecard_refresh": {
+      "latest_as_of": "2026-06-25",
+      "reason": "scorecard_fresh",
+      "refreshed": false,
+      "required_as_of": "2026-06-25"
+    },
+    "skipped_count": 13,
+    "source": "opportunity_candidate_snapshots"
+  },
+  "challenger": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_or_green_reclaim",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": 2,
+    "green_reclaim_reject_chasing": true,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "run_timestamp": "2026-06-25T14:09:43.724004+00:00",
+  "same_start_comparison": {
+    "anchor": {
+      "baseline_dir": "runtime/shadow_live/phase13",
+      "challenger_dir": "runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+      "challenger_profile": "green_rank2_no_chase",
+      "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+      "created": false,
+      "reason": "first regular-session same-start buyday challenger observation",
+      "started_at": "2026-06-25T13:35:57.994848+00:00"
+    },
+    "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+    "comparison_start_source": "challenger_buyday_entry_same_start_anchor.json:comparison_start",
+    "deltas": {
+      "buy_count_delta": 0,
+      "open_position_count_delta": 0,
+      "realized_pnl_delta": 0.0,
+      "total_pnl_delta": 0.0,
+      "unrealized_pnl_delta": 0.0
+    },
+    "interpretation": "no_same_start_trades_yet",
+    "latest_blockers": {
+      "baseline": {
+        "blocked_total": 74,
+        "by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 32
+        },
+        "by_stage": {
+          "quote": 1,
+          "simulator_eligibility": 73
+        },
+        "top_blocked": [
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 22,
+            "signal_state": "WATCH",
+            "ticker": "ARM"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 23,
+            "signal_state": "WATCH",
+            "ticker": "SMCI"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 24,
+            "signal_state": "WATCH",
+            "ticker": "ALAB"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 25,
+            "signal_state": "WATCH",
+            "ticker": "ANET"
+          }
+        ]
+      },
+      "challenger": {
+        "blocked_total": 74,
+        "by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 32
+        },
+        "by_stage": {
+          "quote": 1,
+          "simulator_eligibility": 73
+        },
+        "top_blocked": [
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 22,
+            "signal_state": "WATCH",
+            "ticker": "ARM"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 23,
+            "signal_state": "WATCH",
+            "ticker": "SMCI"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 24,
+            "signal_state": "WATCH",
+            "ticker": "ALAB"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 25,
+            "signal_state": "WATCH",
+            "ticker": "ANET"
+          }
+        ]
+      }
+    },
+    "promotion_gate": {
+      "checks": {
+        "challenger_total_pnl_non_negative": true,
+        "extra_losing_episodes_within_limit": true,
+        "min_challenger_buys": false,
+        "min_trading_days": false,
+        "positive_total_pnl_delta": false,
+        "worst_episode_loss_within_limit": true
+      },
+      "failed_checks": [
+        "min_trading_days",
+        "min_challenger_buys",
+        "positive_total_pnl_delta"
+      ],
+      "max_extra_losing_episodes_allowed": 1,
+      "max_worst_episode_loss_allowed": -150.0,
+      "min_challenger_buys_required": 3,
+      "min_trading_days_required": 5,
+      "reason": "Fresh same-start paper evidence is required before replacing vwap_only.",
+      "status": "insufficient_paper_evidence"
+    }
+  },
+  "status": "updated"
+}
+{
+  "completed_runs": 1,
+  "sleep_seconds": 1800,
+  "status": "waiting_for_next_same_start_observation"
+}
+{
+  "baseline": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_only",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": null,
+    "green_reclaim_reject_chasing": false,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "candidate_summary": {
+    "candidate_count": 74,
+    "candidates_json": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/phase13_candidates.json",
+    "daily_selector_artifact": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/daily_selector_artifacts/daily_selector_2026-06-25.json",
+    "scorecard_refresh": {
+      "latest_as_of": "2026-06-25",
+      "reason": "scorecard_fresh",
+      "refreshed": false,
+      "required_as_of": "2026-06-25"
+    },
+    "skipped_count": 13,
+    "source": "opportunity_candidate_snapshots"
+  },
+  "challenger": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_or_green_reclaim",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": 2,
+    "green_reclaim_reject_chasing": true,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "run_timestamp": "2026-06-25T14:13:38.605863+00:00",
+  "same_start_comparison": {
+    "anchor": {
+      "baseline_dir": "runtime/shadow_live/phase13",
+      "challenger_dir": "runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+      "challenger_profile": "green_rank2_no_chase",
+      "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+      "created": false,
+      "reason": "first regular-session same-start buyday challenger observation",
+      "started_at": "2026-06-25T13:35:57.994848+00:00"
+    },
+    "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+    "comparison_start_source": "challenger_buyday_entry_same_start_anchor.json:comparison_start",
+    "deltas": {
+      "buy_count_delta": 0,
+      "open_position_count_delta": 0,
+      "realized_pnl_delta": 0.0,
+      "total_pnl_delta": 0.0,
+      "unrealized_pnl_delta": 0.0
+    },
+    "interpretation": "no_same_start_trades_yet",
+    "latest_blockers": {
+      "baseline": {
+        "blocked_total": 74,
+        "by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 32
+        },
+        "by_stage": {
+          "quote": 1,
+          "simulator_eligibility": 73
+        },
+        "top_blocked": [
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 22,
+            "signal_state": "WATCH",
+            "ticker": "ARM"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 23,
+            "signal_state": "WATCH",
+            "ticker": "SMCI"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 24,
+            "signal_state": "WATCH",
+            "ticker": "ALAB"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 25,
+            "signal_state": "WATCH",
+            "ticker": "ANET"
+          }
+        ]
+      },
+      "challenger": {
+        "blocked_total": 74,
+        "by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 32
+        },
+        "by_stage": {
+          "quote": 1,
+          "simulator_eligibility": 73
+        },
+        "top_blocked": [
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 22,
+            "signal_state": "WATCH",
+            "ticker": "ARM"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 23,
+            "signal_state": "WATCH",
+            "ticker": "SMCI"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 24,
+            "signal_state": "WATCH",
+            "ticker": "ALAB"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 25,
+            "signal_state": "WATCH",
+            "ticker": "ANET"
+          }
+        ]
+      }
+    },
+    "latest_buyday_bottlenecks": {
+      "baseline": {
+        "buyday_blocked": 0,
+        "buyday_confirmed": 0,
+        "buyday_entry_engine": "vwap_only",
+        "buyday_unavailable": 0,
+        "note": "Latest blocked candidates are not being stopped by buyday entry; upstream or simulator eligibility is the current bottleneck.",
+        "status": "upstream_pre_buyday_or_simulator_eligibility",
+        "top_upstream_blocked": [
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          }
+        ],
+        "upstream_blocked": 74,
+        "upstream_by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 32
+        }
+      },
+      "challenger": {
+        "buyday_blocked": 0,
+        "buyday_confirmed": 0,
+        "buyday_entry_engine": "vwap_or_green_reclaim",
+        "buyday_unavailable": 0,
+        "note": "Latest blocked candidates are not being stopped by buyday entry; upstream or simulator eligibility is the current bottleneck.",
+        "status": "upstream_pre_buyday_or_simulator_eligibility",
+        "top_upstream_blocked": [
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          }
+        ],
+        "upstream_blocked": 74,
+        "upstream_by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 32
+        }
+      }
+    },
+    "promotion_gate": {
+      "checks": {
+        "challenger_total_pnl_non_negative": true,
+        "extra_losing_episodes_within_limit": true,
+        "min_challenger_buys": false,
+        "min_trading_days": false,
+        "positive_total_pnl_delta": false,
+        "worst_episode_loss_within_limit": true
+      },
+      "failed_checks": [
+        "min_trading_days",
+        "min_challenger_buys",
+        "positive_total_pnl_delta"
+      ],
+      "max_extra_losing_episodes_allowed": 1,
+      "max_worst_episode_loss_allowed": -150.0,
+      "min_challenger_buys_required": 3,
+      "min_trading_days_required": 5,
+      "reason": "Fresh same-start paper evidence is required before replacing vwap_only.",
+      "status": "insufficient_paper_evidence"
+    }
+  },
+  "status": "updated"
+}
+{
+  "completed_runs": 1,
+  "sleep_seconds": 1800,
+  "status": "waiting_for_next_same_start_observation"
+}
+{
+  "baseline": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_only",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": null,
+    "green_reclaim_reject_chasing": false,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "candidate_summary": {
+    "candidate_count": 74,
+    "candidates_json": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/phase13_candidates.json",
+    "daily_selector_artifact": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13/daily_selector_artifacts/daily_selector_2026-06-25.json",
+    "scorecard_refresh": {
+      "latest_as_of": "2026-06-25",
+      "reason": "scorecard_fresh",
+      "refreshed": false,
+      "required_as_of": "2026-06-25"
+    },
+    "skipped_count": 13,
+    "source": "opportunity_candidate_snapshots"
+  },
+  "challenger": {
+    "blocked": 0,
+    "buyday_entry_engine": "vwap_or_green_reclaim",
+    "confirmed": 0,
+    "daily_verdict": "SHADOW_BLOCKED",
+    "green_reclaim_rank_limit": 2,
+    "green_reclaim_reject_chasing": true,
+    "output_dir": "/Users/simonwang/Desktop/MYPEICE/runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+    "paper_trades_closed": 0,
+    "paper_trades_opened": 0
+  },
+  "run_timestamp": "2026-06-25T14:20:32.287618+00:00",
+  "same_start_comparison": {
+    "anchor": {
+      "baseline_dir": "runtime/shadow_live/phase13",
+      "challenger_dir": "runtime/shadow_live/phase13_buyday_green_rank2_no_chase",
+      "challenger_profile": "green_rank2_no_chase",
+      "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+      "created": false,
+      "reason": "first regular-session same-start buyday challenger observation",
+      "started_at": "2026-06-25T13:35:57.994848+00:00"
+    },
+    "comparison_start": "2026-06-25T13:35:57.994848+00:00",
+    "comparison_start_source": "challenger_buyday_entry_same_start_anchor.json:comparison_start",
+    "deltas": {
+      "buy_count_delta": 0,
+      "open_position_count_delta": 0,
+      "realized_pnl_delta": 0.0,
+      "total_pnl_delta": 0.0,
+      "unrealized_pnl_delta": 0.0
+    },
+    "interpretation": "no_same_start_trades_yet",
+    "latest_blockers": {
+      "baseline": {
+        "blocked_total": 74,
+        "by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 28,
+          "not_daily_selected": 1,
+          "orb_below_open_price": 3
+        },
+        "by_stage": {
+          "open_price_filter": 3,
+          "quote": 1,
+          "simulator_eligibility": 70
+        },
+        "top_blocked": [
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_daily_selected",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 22,
+            "signal_state": "WATCH",
+            "ticker": "ARM"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 23,
+            "signal_state": "WATCH",
+            "ticker": "SMCI"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 24,
+            "signal_state": "WATCH",
+            "ticker": "ALAB"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 25,
+            "signal_state": "WATCH",
+            "ticker": "ANET"
+          }
+        ]
+      },
+      "challenger": {
+        "blocked_total": 74,
+        "by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 28,
+          "not_daily_selected": 1,
+          "orb_below_open_price": 3
+        },
+        "by_stage": {
+          "open_price_filter": 3,
+          "quote": 1,
+          "simulator_eligibility": 70
+        },
+        "top_blocked": [
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_daily_selected",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 22,
+            "signal_state": "WATCH",
+            "ticker": "ARM"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 23,
+            "signal_state": "WATCH",
+            "ticker": "SMCI"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 24,
+            "signal_state": "WATCH",
+            "ticker": "ALAB"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 25,
+            "signal_state": "WATCH",
+            "ticker": "ANET"
+          }
+        ]
+      }
+    },
+    "latest_buyday_bottlenecks": {
+      "baseline": {
+        "buyday_blocked": 0,
+        "buyday_confirmed": 0,
+        "buyday_entry_engine": "vwap_only",
+        "buyday_unavailable": 0,
+        "note": "Latest top candidates are being demoted before buyday because current marks are not above the session open.",
+        "status": "open_price_entry_filter",
+        "top_upstream_blocked": [
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_daily_selected",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          }
+        ],
+        "upstream_blocked": 74,
+        "upstream_by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 28,
+          "not_daily_selected": 1,
+          "orb_below_open_price": 3
+        }
+      },
+      "challenger": {
+        "buyday_blocked": 0,
+        "buyday_confirmed": 0,
+        "buyday_entry_engine": "vwap_or_green_reclaim",
+        "buyday_unavailable": 0,
+        "note": "Latest top candidates are being demoted before buyday because current marks are not above the session open.",
+        "status": "open_price_entry_filter",
+        "top_upstream_blocked": [
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 1,
+            "signal_state": "WATCH",
+            "ticker": "MU"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "probe",
+            "rank": 2,
+            "signal_state": "WATCH",
+            "ticker": "CRDO"
+          },
+          {
+            "blocked_reason": "orb_below_open_price",
+            "blocker_stage": "open_price_filter",
+            "execution_tier": "watch",
+            "rank": 3,
+            "signal_state": "WATCH",
+            "ticker": "MRVL"
+          },
+          {
+            "blocked_reason": "not_daily_selected",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 6,
+            "signal_state": "WATCH",
+            "ticker": "WDC"
+          },
+          {
+            "blocked_reason": "extended_watch_only",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 7,
+            "signal_state": "WATCH",
+            "ticker": "TER"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 19,
+            "signal_state": "WATCH",
+            "ticker": "NVDA"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 20,
+            "signal_state": "WATCH",
+            "ticker": "AMD"
+          },
+          {
+            "blocked_reason": "not_actionable_small_trade",
+            "blocker_stage": "simulator_eligibility",
+            "execution_tier": "watch",
+            "rank": 21,
+            "signal_state": "WATCH",
+            "ticker": "AVGO"
+          }
+        ],
+        "upstream_blocked": 74,
+        "upstream_by_reason": {
+          "extended_watch_only": 41,
+          "missing_quote": 1,
+          "not_actionable_small_trade": 28,
+          "not_daily_selected": 1,
+          "orb_below_open_price": 3
+        }
+      }
+    },
+    "promotion_gate": {
+      "checks": {
+        "challenger_total_pnl_non_negative": true,
+        "extra_losing_episodes_within_limit": true,
+        "min_challenger_buys": false,
+        "min_trading_days": false,
+        "positive_total_pnl_delta": false,
+        "worst_episode_loss_within_limit": true
+      },
+      "failed_checks": [
+        "min_trading_days",
+        "min_challenger_buys",
+        "positive_total_pnl_delta"
+      ],
+      "max_extra_losing_episodes_allowed": 1,
+      "max_worst_episode_loss_allowed": -150.0,
+      "min_challenger_buys_required": 3,
+      "min_trading_days_required": 5,
+      "reason": "Fresh same-start paper evidence is required before replacing vwap_only.",
+      "status": "insufficient_paper_evidence"
+    }
+  },
+  "status": "updated"
+}
+{
+  "completed_runs": 1,
+  "sleep_seconds": 1800,
+  "status": "waiting_for_next_same_start_observation"
+}
+{
+  "next_observation_time": "2026-06-26T09:36:00-04:00",
+  "status": "waiting_for_regular_session",
+  "wait_seconds": 61408
+}
+{
+  "next_observation_time": "2026-06-26T09:36:00-04:00",
+  "status": "waiting_for_regular_session",
+  "wait_seconds": 43702
+}
+{
+  "next_observation_time": "2026-06-26T09:36:00-04:00",
+  "status": "waiting_for_regular_session",
+  "wait_seconds": 43444
+}

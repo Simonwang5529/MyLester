@@ -1,0 +1,124 @@
+=== [Lester 半导体事件] 10:00 首报 (OUTSIDE LESTER EXECUTION · 集群版) ===
+生成时间：2026-06-25 10:00 ET (UTC 14:00:21) | snapshot: FRESH (as_of=2026-06-25) | 数据: GO (intraday_bars_available=true, structure_enabled=true)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+A) 结论灯号
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   ⛔ NO-BUY / WAIT
+
+   Confidence(板块今天是否真强): NONE
+   建议名单: WAIT — 无任何 BUY 候选，总闸未通过
+
+   一句话原因：板块全面低开走弱，QQQ+SMH 均跌破开盘价和 VWAP，breadth=3/14（阈值 9），
+   Confidence=NONE，sizing_tier=none，今日无任何半导体/AI-infra 名进入 BUY 档位。
+   MU 财报特案亦如此——MU 较开盘价跌 -6.71%，远低于 VWAP，是低开下沉非 gap-and-go。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+B) Macro 总闸
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SMH  above_open[N] / above_vwap[N]  | last 618.24 / open 649.37 / VWAP 634.19 (-4.79% from open, -2.51% from VWAP)
+   QQQ  above_open[N] / above_vwap[N]  | last 707.70 / open 725.90 / VWAP 714.80 (-2.51% from open, -0.99% from VWAP)
+   QQQ gate: risk_off_light_or_none（QQQ 跌破开盘价 + VWAP，宏观环境 risk-off）
+
+   breadth 3/14（仅 ETN/VST/CEG 站上开盘价）
+   sizing_tier: none: WAIT（breadth < 9 硬 WAIT 阈值）
+   数据: GO（intraday_bars 可用，structure 已启用，bars_today=true，last_bar_age ≈0.4min 新鲜）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+C) 候选三分类（Schwab read-only，10:00 ET）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   BUY:      — 无 —（总闸 WAIT，即使有 BUY 个股也全降级为 WATCH）
+
+   WATCH:
+     ETN   last 416.37 / open 414.91 / VWAP 417.71 | +0.35% from open | 距VWAP -0.32% | EntryQuality: FAIR
+           原因：上穿开盘价但仍在 VWAP 下方；量能扩张正面，但板块整体 risk-off，不可独立点名
+     VST   last 167.77 / open 166.91 / VWAP 169.02 | +0.51% from open | 距VWAP -0.75% | EntryQuality: FAIR
+           原因：上穿开盘价但在 VWAP 下方；量能递减，方向对但点位不理想
+     CEG   last 270.45 / open 270.00 / VWAP 271.92 | +0.17% from open | 距VWAP -0.54% | EntryQuality: FAIR
+           原因：上穿开盘价但在 VWAP 下方；量能扩张，边际最佳但整体 WAIT
+
+   EXTENDED: — 无 —
+
+   OUT（未站上开盘价，全体低开下行）:
+     MU    last 1150.32 / open 1233.00 / VWAP 1204.60 | -6.71% from open | 距VWAP -4.51% ← 财报特案：低开卖压，非 gap-and-go
+     NVDA  last 192.92  / open 200.08  / VWAP 196.21  | -3.58% from open | 距VWAP -1.68%
+     AVGO  last 374.13  / open 386.58  / VWAP 381.89  | -3.22% from open | 距VWAP -2.03%
+     AMD   last 511.38  / open 543.93  / VWAP 532.56  | -5.98% from open | 距VWAP -3.98%
+     ARM   last 343.19  / open 379.77  / VWAP 356.41  | -9.63% from open | 距VWAP -3.71% ← 最弱
+     MRVL  last 267.35  / open 291.18  / VWAP 276.07  | -8.18% from open | 距VWAP -3.16%
+     TSM   last 435.37  / open 452.90  / VWAP 443.73  | -3.87% from open | 距VWAP -1.88%
+     MPWR  last 1384.69 / open 1495.18 / VWAP 1426.36 | -7.39% from open | 距VWAP -2.92%
+     VRT   last 325.38  / open 338.92  / VWAP 332.00  | -4.00% from open | 距VWAP -1.99%
+     ANET  last 160.49  / open 167.76  / VWAP 164.38  | -4.34% from open | 距VWAP -2.37%
+     CLS   last 354.94  / open 374.17  / VWAP 358.05  | -5.14% from open | 距VWAP -0.87%
+
+   排名边界: rank_boundary=null（strong_ranked 为空，无排名，无边界抖动问题）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+D) Engine Guard 汇总（Lester 执行层）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   generated_at/as_of: 2026-06-25 | freshness: FRESH
+   market_regime: neutral
+
+   Ticker  | exec_role       | router_queue          | stage_state     | score  | leader_filter | broker_order_forbidden
+   -------- | --------------- | --------------------- | --------------- | ------ | ------------- | ----------------------
+   MU      | observation_only| actionable_now        | ERROR           | 0.8501 | PASS          | Y (Lester NO)
+   NVDA    | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+   AVGO    | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+   AMD     | observation_only| no_current_edge       | STAGE_2_ADVANCE | 0.00   | FAIL          | Y (Lester NO)
+   ARM     | observation_only| no_current_edge       | STAGE_2_ADVANCE | 0.00   | FAIL          | Y (Lester NO)
+   MRVL    | observation_only| no_current_edge       | ERROR           | 0.00   | FAIL          | Y (Lester NO)
+   TSM     | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+   MPWR    | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+   VRT     | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+   ETN     | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+   VST     | observation_only| no_current_edge       | STAGE_4_DECLINE | 0.00   | FAIL          | Y (Lester NO)
+   CEG     | observation_only| no_current_edge       | STAGE_4_DECLINE | 0.00   | FAIL          | Y (Lester NO)
+   ANET    | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+   CLS     | observation_only| structural_pullback_watch| STAGE_2_ADVANCE| 0.60  | FAIL          | Y (Lester NO)
+
+   ▶ 全部 14 名 Lester 授权均为 NO（observation_only，broker_order forbidden）
+     授权仅来自系统外 box（本报告范畴）
+
+   ⚠️  MU 特注：stage_state=ERROR（财报特案 Engine Guard 预期 ERROR，详见 project_mu_special_event_overlay.md）
+       MU 的高分(0.8501)和 leader_filter_pass 是基于历史选股逻辑，
+       不代表今日财报反应的实时判断。Engine Guard 对此 = Lester NO，outside_lester_execution 总闸亦 = NO-BUY。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+E) 入场方案（系统外）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   总闸 WAIT → 无任何入场方案。
+
+   若板块在后续时间（~10:15 或 10:45）发生反转并重回 VWAP：
+   - 需重新运行 event_tape_probe.py 确认 breadth 回升 ≥9
+   - confidence 需升至 MED 或以上
+   - QQQ gate 需改善（至少 below_open_above_vwap_light）
+   - 仅届时满足上述条件，才可在系统外考虑试仓（首笔 ≤15%，合计 ≤20%）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+F) 风险纪律
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   STRUCTURE DISABLED? 否（structure_enabled=true，数据 GO）
+   数据新鲜度: 正常（last_bar_age ≈0.4 min，6min bar 闸通过）
+   Schwab 连接状态: connected=false（注意：行情数据仍然获取成功，但 socket 连接标志为 false）
+
+   推翻当前 WAIT 条件（须全部满足）：
+   ① breadth ≥9（目前=3）
+   ② confidence ≥ MED（目前=NONE）
+   ③ QQQ gate ≠ risk_off_light_or_none（目前最差档）
+   ④ 至少一名 classification=BUY（目前全为 OUT/WATCH）
+
+   MU 财报特案补充：
+   - MU 今日 open=-6.71%，属于财报后卖压，非 gap-up 财报强势形态
+   - 距 VWAP -4.51%，远超 BUY 门槛（需 ≤1.8%）
+   - 即便 outside_lester_execution 框架，MU 今日入场 = 追杀弱势 = 不符合 Anti-Chase 原则
+   - 建议：观察 MU 是否能在开盘 1 小时内回补 VWAP，否则今日为观察日，不入场
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+【证据纪律】
+本报告为 outside_lester_execution 半导体集群特案，非 Lester/setup-family promotion evidence；
+n=1 无统计功效，不得事后证明任何名的择时能力。
+组合总暴露受 sizing_tier 与 50%/3名 硬上限约束。
+系统目标是执行质量与决策一致性，不是独立 alpha。
+今日总闸 NO-BUY，无任何仓位建议。
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

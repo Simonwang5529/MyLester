@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Background Options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d0d0d;
+    color: #f0ece0;
+    font-family: -apple-system, "SF Pro Display", "IBM Plex Sans", sans-serif;
+    padding: 32px 24px 60px;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: #f0ece0;
+    margin-bottom: 6px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 32px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .option-card {
+    border-radius: 16px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+    background: #1a1a1a;
+  }
+
+  .option-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .option-card.selected {
+    border-color: #d8b45a;
+  }
+
+  .option-card.selected .preview-chrome {
+    box-shadow: inset 0 0 0 2px rgba(216, 180, 90, 0.4);
+  }
+
+  /* Preview area */
+  .preview-chrome {
+    height: 260px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* === OPTION A: Deep Space === */
+  .bg-deepspace {
+    background:
+      radial-gradient(ellipse 80% 60% at 20% -20%, rgba(80, 120, 200, 0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 110%, rgba(216, 180, 90, 0.12) 0%, transparent 55%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, rgba(5, 5, 20, 0.8) 0%, transparent 100%),
+      linear-gradient(175deg, #080b18 0%, #09090f 30%, #0b0a08 65%, #060508 100%);
+    background-attachment: local;
+  }
+
+  /* === OPTION B: Slate Obsidian === */
+  .bg-slate {
+    background:
+      radial-gradient(ellipse 100% 70% at 50% -30%, rgba(100, 120, 160, 0.22) 0%, transparent 65%),
+      radial-gradient(ellipse 70% 50% at 0% 100%, rgba(60, 40, 90, 0.15) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 50% at 100% 0%, rgba(216, 180, 90, 0.07) 0%, transparent 50%),
+      linear-gradient(180deg, #0c0e14 0%, #0a0a0e 40%, #0d0b0a 100%);
+    background-attachment: local;
+  }
+
+  /* === OPTION C: Midnight Amber (refined current) === */
+  .bg-amber {
+    background:
+      radial-gradient(ellipse 80% 55% at 10% -15%, rgba(216, 180, 90, 0.16) 0%, transparent 58%),
+      radial-gradient(ellipse 60% 70% at 90% 115%, rgba(180, 100, 40, 0.12) 0%, transparent 55%),
+      radial-gradient(ellipse 120% 80% at 50% 50%, rgba(8, 6, 3, 0.7) 0%, transparent 100%),
+      linear-gradient(158deg, #080604 0%, #0d0a06 25%, #0f0c07 55%, #0a0806 80%, #070604 100%);
+    background-attachment: local;
+  }
+
+  /* Mini UI chrome inside preview */
+  .mini-topbar {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    height: 44px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+  }
+
+  .bg-deepspace .mini-topbar {
+    background: rgba(10, 14, 30, 0.72);
+    border: 1px solid rgba(80, 120, 200, 0.22);
+    backdrop-filter: blur(20px);
+  }
+
+  .bg-slate .mini-topbar {
+    background: rgba(14, 16, 22, 0.72);
+    border: 1px solid rgba(100, 120, 160, 0.20);
+    backdrop-filter: blur(20px);
+  }
+
+  .bg-amber .mini-topbar {
+    background: rgba(14, 11, 7, 0.72);
+    border: 1px solid rgba(216, 180, 90, 0.18);
+    backdrop-filter: blur(20px);
+  }
+
+  .mini-brand {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .bg-deepspace .mini-brand { background: rgba(80,120,200,0.18); border: 1px solid rgba(80,120,200,0.5); color: #a0c0ff; }
+  .bg-slate .mini-brand     { background: rgba(100,120,160,0.15); border: 1px solid rgba(100,120,160,0.4); color: #b0c8e8; }
+  .bg-amber .mini-brand     { background: rgba(216,180,90,0.12); border: 1px solid rgba(216,180,90,0.5); color: #f1d98a; }
+
+  .mini-title { font-size: 11px; font-weight: 600; letter-spacing: -0.01em; flex: 1; }
+  .bg-deepspace .mini-title { color: #c8d8f8; }
+  .bg-slate .mini-title     { color: #c8d4e8; }
+  .bg-amber .mini-title     { color: #f7efd7; }
+
+  .mini-chip {
+    font-size: 9px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    font-family: monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .bg-deepspace .mini-chip { background: rgba(80,120,200,0.15); border: 1px solid rgba(80,120,200,0.3); color: #a0c0ff; }
+  .bg-slate .mini-chip     { background: rgba(100,120,160,0.12); border: 1px solid rgba(100,120,160,0.25); color: #b0c8e8; }
+  .bg-amber .mini-chip     { background: rgba(10,8,4,0.7); border: 1px solid rgba(109,91,51,0.5); color: #f1d98a; }
+
+  /* Content cards in preview */
+  .mini-cards {
+    position: absolute;
+    top: 76px;
+    left: 16px;
+    right: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .mini-card {
+    border-radius: 7px;
+    padding: 11px 12px;
+    height: 80px;
+  }
+
+  .bg-deepspace .mini-card {
+    background: rgba(12, 18, 38, 0.68);
+    border: 1px solid rgba(80, 120, 200, 0.15);
+  }
+
+  .bg-slate .mini-card {
+    background: rgba(16, 18, 26, 0.68);
+    border: 1px solid rgba(100, 120, 160, 0.13);
+  }
+
+  .bg-amber .mini-card {
+    background: rgba(22, 20, 14, 0.70);
+    border: 1px solid rgba(58, 51, 34, 0.6);
+  }
+
+  .mini-card-label {
+    font-size: 8px;
+    font-family: monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+    opacity: 0.6;
+  }
+
+  .mini-card-val {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .bg-deepspace .mini-card-val { color: #c8d8f8; }
+  .bg-slate .mini-card-val     { color: #c8d4e8; }
+  .bg-amber .mini-card-val     { color: #f7efd7; }
+
+  .mini-card-sub {
+    font-size: 9px;
+    opacity: 0.5;
+    margin-top: 4px;
+  }
+
+  /* Glow dot accent */
+  .glow-dot {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(50px);
+    pointer-events: none;
+  }
+
+  .bg-deepspace .glow-dot-1 {
+    width: 120px; height: 80px;
+    top: -20px; left: -20px;
+    background: rgba(80, 120, 200, 0.25);
+  }
+  .bg-deepspace .glow-dot-2 {
+    width: 80px; height: 80px;
+    bottom: -20px; right: 20px;
+    background: rgba(216, 180, 90, 0.12);
+  }
+
+  .bg-slate .glow-dot-1 {
+    width: 180px; height: 100px;
+    top: -40px; left: 50%; transform: translateX(-50%);
+    background: rgba(100, 120, 160, 0.22);
+  }
+
+  .bg-amber .glow-dot-1 {
+    width: 150px; height: 100px;
+    top: -30px; left: -30px;
+    background: rgba(216, 180, 90, 0.18);
+  }
+  .bg-amber .glow-dot-2 {
+    width: 100px; height: 80px;
+    bottom: -20px; right: 0;
+    background: rgba(180, 100, 40, 0.12);
+  }
+
+  /* Label area */
+  .option-label {
+    padding: 16px 18px;
+  }
+
+  .option-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .letter-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.08);
+    color: #999;
+  }
+
+  .option-card.selected .letter-badge {
+    background: rgba(216, 180, 90, 0.2);
+    color: #d8b45a;
+  }
+
+  .option-desc {
+    font-size: 12px;
+    color: #777;
+    line-height: 1.5;
+  }
+
+  .option-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #666;
+  }
+
+  .option-card.selected .option-tag {
+    border-color: rgba(216, 180, 90, 0.3);
+    color: #d8b45a;
+  }
+
+  /* Selected check */
+  .selected-check {
+    display: none;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #d8b45a;
+    color: #000;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .option-card.selected .selected-check {
+    display: flex;
+  }
+
+  .preview-wrap {
+    position: relative;
+  }
+</style>
+</head>
+<body>
+
+<h1>背景设计方向</h1>
+<p class="subtitle">三个不同气质，都有 background-attachment: fixed 静态效果 + 丝滑滚动。点击选择。</p>
+
+<div class="options-grid">
+
+  <!-- OPTION A: Deep Space -->
+  <div class="option-card" data-choice="a" onclick="selectCard(this)">
+    <div class="preview-wrap">
+      <div class="preview-chrome bg-deepspace">
+        <div class="glow-dot glow-dot-1"></div>
+        <div class="glow-dot glow-dot-2"></div>
+        <div class="mini-topbar">
+          <div class="mini-brand">M</div>
+          <span class="mini-title">MYPEICE Command</span>
+          <span class="mini-chip">Shadow Only</span>
+        </div>
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-card-label">Portfolio</div>
+            <div class="mini-card-val">$241.8K</div>
+            <div class="mini-card-sub">+2.4% today</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">Alpha Score</div>
+            <div class="mini-card-val">87.3</div>
+            <div class="mini-card-sub">Top quartile</div>
+          </div>
+        </div>
+      </div>
+      <div class="selected-check">✓</div>
+    </div>
+    <div class="option-label">
+      <div class="option-name"><span class="letter-badge">A</span> Deep Space</div>
+      <div class="option-desc">深邃蓝黑，带微弱星云蓝光晕。科技感最强，Bloomberg Terminal 那种压迫感变成了宇宙感。</div>
+      <span class="option-tag">冷色调 · 科技感</span>
+    </div>
+  </div>
+
+  <!-- OPTION B: Slate Obsidian -->
+  <div class="option-card" data-choice="b" onclick="selectCard(this)">
+    <div class="preview-wrap">
+      <div class="preview-chrome bg-slate">
+        <div class="glow-dot glow-dot-1"></div>
+        <div class="mini-topbar">
+          <div class="mini-brand">M</div>
+          <span class="mini-title">MYPEICE Command</span>
+          <span class="mini-chip">Shadow Only</span>
+        </div>
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-card-label">Portfolio</div>
+            <div class="mini-card-val">$241.8K</div>
+            <div class="mini-card-sub">+2.4% today</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">Alpha Score</div>
+            <div class="mini-card-val">87.3</div>
+            <div class="mini-card-sub">Top quartile</div>
+          </div>
+        </div>
+      </div>
+      <div class="selected-check">✓</div>
+    </div>
+    <div class="option-label">
+      <div class="option-name"><span class="letter-badge">B</span> Slate Obsidian</div>
+      <div class="option-desc">灰蓝石墨色，顶部有一道银蓝光晕。最接近苹果官网那种克制的高级感，中性不抢戏。</div>
+      <span class="option-tag">中性 · 苹果风</span>
+    </div>
+  </div>
+
+  <!-- OPTION C: Midnight Amber -->
+  <div class="option-card" data-choice="c" onclick="selectCard(this)">
+    <div class="preview-wrap">
+      <div class="preview-chrome bg-amber">
+        <div class="glow-dot glow-dot-1"></div>
+        <div class="glow-dot glow-dot-2"></div>
+        <div class="mini-topbar">
+          <div class="mini-brand">M</div>
+          <span class="mini-title">MYPEICE Command</span>
+          <span class="mini-chip">Shadow Only</span>
+        </div>
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-card-label">Portfolio</div>
+            <div class="mini-card-val">$241.8K</div>
+            <div class="mini-card-sub">+2.4% today</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-label">Alpha Score</div>
+            <div class="mini-card-val">87.3</div>
+            <div class="mini-card-sub">Top quartile</div>
+          </div>
+        </div>
+      </div>
+      <div class="selected-check">✓</div>
+    </div>
+    <div class="option-label">
+      <div class="option-name"><span class="letter-badge">C</span> Midnight Amber</div>
+      <div class="option-desc">暖黑色调，金色光晕更浓，和现有 gold 配色融合最自然。当前设计的大幅升级版。</div>
+      <span class="option-tag">暖色调 · 黄金感</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function selectCard(el) {
+    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    const choice = el.dataset.choice;
+    const text = el.querySelector('.option-name').innerText.trim();
+    if (window.recordChoice) recordChoice(choice, text);
+  }
+</script>
+
+</body>
+</html>

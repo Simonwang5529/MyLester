@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MYPEICE Command</title>
+    <link rel="stylesheet" href="/dashboard/static/dashboard.css?v=lester-desk-20260625-buyday-gate" />
+  </head>
+  <body>
+    <div class="bg-canvas" aria-hidden="true">
+      <div class="bg-wisp bg-wisp-1"></div>
+      <div class="bg-wisp bg-wisp-2"></div>
+      <div class="bg-wisp bg-wisp-3"></div>
+      <div class="bg-barrel"></div>
+      <div class="bg-flash"></div>
+    </div>
+    <main class="command-shell">
+      <header class="topbar">
+        <div class="brand-line">
+          <span class="brand-mark">M</span>
+          <div class="brand-copy">
+            <h1>MYPEICE</h1>
+            <p>Command · shadow only</p>
+          </div>
+        </div>
+
+        <nav class="page-nav" role="tablist">
+          <button class="nav-tab active" data-page="today" role="tab" aria-selected="true">
+            <span class="nav-tab-kicker">Portfolio</span>
+            Today Command
+          </button>
+          <button class="nav-tab" data-page="trading" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Live</span>
+            Trading Desk
+          </button>
+          <button class="nav-tab" data-page="compare" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Paper Race</span>
+            v0 vs v1
+          </button>
+          <button class="nav-tab" data-page="aiinfra" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Monitor</span>
+            AI Infra
+          </button>
+        </nav>
+
+        <div class="topbar-actions" aria-label="Runtime status and actions">
+          <div class="status-row">
+            <span class="status-chip safety-chip">L2 · Shadow Only</span>
+            <span class="status-chip" id="broker-sync-chip">Schwab market data</span>
+            <span class="status-chip" id="updated-chip">Updated --</span>
+          </div>
+          <div class="action-row">
+            <span class="status-chip timer-chip" id="auto-refresh-chip">Auto 15m</span>
+            <button id="refresh-button" type="button">Refresh</button>
+            <button id="run-buyday-button" type="button">Run Buyday</button>
+            <button id="run-shadow-button" class="primary-action" type="button">Run Shadow</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page: Today Command -->
+      <section class="page" id="page-today" role="tabpanel">
+        <article class="board board-command" aria-labelledby="today-command-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Today Holdings</span>
+              <h2 id="today-command-title">Portfolio Command</h2>
+            </div>
+            <span class="verdict-pill" id="command-verdict">Loading</span>
+          </div>
+
+          <section class="command-strip">
+            <div>
+              <span>Holdings Command</span>
+              <strong id="command-text">--</strong>
+            </div>
+            <div>
+              <span>Portfolio Decision</span>
+              <strong id="decision-text">--</strong>
+            </div>
+            <div>
+              <span>Optimization Check</span>
+              <strong id="evaluation-text">--</strong>
+            </div>
+          </section>
+
+          <div class="subgrid">
+            <section class="quiet-panel">
+              <h3>Holding-Level Optimizations</h3>
+              <div id="recommendation-list" class="row-stack"></div>
+            </section>
+            <section class="quiet-panel">
+              <h3>Risk &amp; Invalidation</h3>
+              <div id="risk-list" class="bullet-stack"></div>
+            </section>
+          </div>
+
+          <section class="quiet-panel full-span mx-12 mb-12">
+            <h3>Live Schwab Holdings</h3>
+            <div id="live-holdings-status" class="row-meta">Waiting for account read.</div>
+            <div id="live-holdings-list" class="row-stack live-holdings-list"></div>
+          </section>
+
+          <section class="quiet-panel full-span mx-12 mb-12" id="today-evidence-panel">
+            <h3>Decision Evidence</h3>
+            <div id="evidence-list" class="evidence-grid"></div>
+          </section>
+        </article>
+      </section>
+
+      <!-- Page: Trading Desk -->
+      <section class="page hidden" id="page-trading" role="tabpanel">
+        <article class="board board-live" aria-labelledby="live-board-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Live</span>
+              <h2 id="live-board-title">Trading Desk</h2>
+            </div>
+            <span class="verdict-pill shadow-pill" id="shadow-status-pill">Shadow Syncing</span>
+          </div>
+
+          <section class="command-strip live-strip">
+            <div>
+              <span>Phase 13</span>
+              <strong id="shadow-verdict">--</strong>
+            </div>
+            <div>
+              <span>Quote / Session</span>
+              <strong id="quote-status">--</strong>
+            </div>
+            <div>
+              <span>Paper Trades</span>
+              <strong id="paper-trade-count">--</strong>
+            </div>
+          </section>
+
+          <section class="quiet-panel shadow-summary-panel">
+            <div class="panel-title-row">
+              <h3>Trading Desk Summary</h3>
+              <span id="shadowlive-summary-mode" class="section-note">Loading</span>
+            </div>
+            <p id="shadowlive-summary-copy" class="shadow-summary-copy">Loading trading desk summary.</p>
+          </section>
+
+          <section class="live-now-grid">
+            <div class="live-now-box detecting-box">
+              <span>Detecting Now</span>
+              <strong id="detecting-now">--</strong>
+              <small id="detecting-detail">Waiting for shadow signal ledger.</small>
+            </div>
+            <div class="live-now-box trading-box">
+              <span>Shadow Trading Now</span>
+              <strong id="trading-now">--</strong>
+              <small id="trading-detail">No simulated fill yet.</small>
+            </div>
+          </section>
+
+          <section id="decision-summary" class="decision-summary-grid" aria-label="Trading desk decision summary"></section>
+
+          <!-- Streamlined: removed the "Lester x AI Infra Entry Fusion" panel.
+               It duplicated the dedicated AI Infra Opportunity Monitor tab, which
+               is now the single home for Lester x AI-infra setup-first context.
+               renderFusionBoard() guards on the missing containers and no-ops. -->
+
+          <nav class="live-view-menu" role="tablist" aria-label="Trading desk views">
+            <button class="live-view-button active" type="button" data-live-view="premarket" role="tab" aria-selected="true">Pre-Market</button>
+            <button class="live-view-button" type="button" data-live-view="runtime" role="tab" aria-selected="false">Runtime</button>
+            <button class="live-view-button" type="button" data-live-view="evidence" role="tab" aria-selected="false">Evidence</button>
+          </nav>
+
+          <section id="live-view-premarket" class="quiet-panel live-view-panel live-view-focus">
+            <div class="panel-title-row">
+              <h3>Pre-Market Focus</h3>
+              <span id="premarket-source" class="section-note">--</span>
+            </div>
+            <div id="premarket-focus" class="data-table-wrap"></div>
+          </section>
+
+          <div id="live-view-runtime" class="subgrid live-view-panel hidden">
+            <section class="quiet-panel">
+              <h3>Current Shadow Positions</h3>
+              <div id="live-positions" class="row-stack"></div>
+            </section>
+            <section class="quiet-panel">
+              <h3>Paper Ledger Since Yesterday</h3>
+              <p class="section-note">Historical shadow fills, not current instructions.</p>
+              <div id="recent-orders" class="row-stack"></div>
+            </section>
+            <section class="quiet-panel full-span">
+              <h3>Current Signal Queue</h3>
+              <div id="live-radar" class="data-table-wrap"></div>
+            </section>
+          </div>
+
+          <div id="live-view-evidence" class="subgrid live-view-panel hidden">
+            <section class="quiet-panel shadow-ledger-panel ledger-collapsed">
+              <div class="panel-title-row">
+                <h3>Diagnostics Ledger</h3>
+                <button id="shadow-ledger-toggle" class="panel-icon-button" type="button" aria-expanded="false" aria-controls="shadow-ledger">Expand</button>
+              </div>
+              <div id="shadow-ledger" class="metric-stack"></div>
+            </section>
+            <section class="quiet-panel">
+              <h3>Universe Plumbing</h3>
+              <div id="universe-plumbing" class="metric-stack"></div>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <!-- Page: Lester v0/v1 parallel paper accounts (observation-only) -->
+      <section class="page hidden" id="page-compare" role="tabpanel">
+        <article class="board" aria-labelledby="compare-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Parallel Paper Accounts</span>
+              <h2 id="compare-title">Lester v0 vs Lester v1</h2>
+            </div>
+            <span class="verdict-pill" id="compare-status">Loading</span>
+          </div>
+          <div id="compare-root"></div>
+        </article>
+      </section>
+
+      <!-- Page: AI Infra Opportunity Monitor (observation-only) -->
+      <section class="page hidden" id="page-aiinfra" role="tabpanel">
+        <article class="board" aria-labelledby="aiinfra-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Observation</span>
+              <h2 id="aiinfra-title">AI Infra Opportunity Monitor</h2>
+            </div>
+            <span class="verdict-pill" id="aiinfra-status">Loading</span>
+          </div>
+          <div id="aiinfra-root"></div>
+        </article>
+      </section>
+    </main>
+
+    <script src="/dashboard/static/dashboard.js?v=lester-desk-20260625-buyday-gate"></script>
+    <script>
+      (function () {
+        const tabs = document.querySelectorAll('.nav-tab');
+        const pages = document.querySelectorAll('.page');
+
+        function showPage(target) {
+          tabs.forEach(function (t) {
+            const active = t.dataset.page === target;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+
+          pages.forEach(function (page) {
+            if (page.id === 'page-' + target) {
+              page.classList.remove('hidden');
+            } else {
+              page.classList.add('hidden');
+            }
+          });
+        }
+
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            showPage(tab.dataset.page);
+            if (tab.dataset.page === 'aiinfra' && window.loadAiInfraMonitor) {
+              window.loadAiInfraMonitor();
+            }
+            if (tab.dataset.page === 'compare' && window.loadParallelAccountComparison) {
+              window.loadParallelAccountComparison();
+            }
+          });
+        });
+
+        const viewName = window.location.pathname.split('/').filter(Boolean).pop();
+        const initialPage = viewName === 'compare'
+          ? 'compare'
+          : viewName === 'aiinfra'
+            ? 'aiinfra'
+            : viewName === 'today'
+              ? 'today'
+              : 'trading';
+        showPage(initialPage);
+        if (initialPage === 'compare' && window.loadParallelAccountComparison) {
+          window.loadParallelAccountComparison();
+        }
+      })();
+    </script>
+  </body>
+</html>
