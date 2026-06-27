@@ -1,0 +1,116 @@
+schema_version: phase9_truth_registry_v1
+generated: "2026-06-09"
+phase: "9"
+objective: "Deployment validation mode: prove why the system works, not only that it worked."
+
+strategy_freeze:
+  primary_strategy: hybrid__vol20_basket50ma_dd10
+  shadow_only_strategy: hybrid__full_v2_aggressive
+  basket: et_plus_energy
+  timing_mode: live_safe
+  no_parameter_changes_for_days: 30
+  freeze_start_date: "2026-06-09"
+  parameter_change_policy: bug_fixes_only
+  forbidden_changes:
+    - universe
+    - basket_definition
+    - ranking_formula
+    - strategy_parameters
+    - risk_thresholds
+    - timing_semantics
+    - execution_semantics
+  permitted_changes:
+    - data_feed_bug_fix
+    - append_only_logging_bug_fix
+    - report_generation_bug_fix
+    - dashboard_rendering_bug_fix
+
+approved_artifacts:
+  audits:
+    - id: phase5_risk_controlled_theme_basket
+      path: ../phase5_risk_controlled_theme_basket_summary.md
+      status: approved
+      role: "Surviving theme basket evidence."
+    - id: phase5_1_robustness_audit
+      path: ../phase51_robustness_audit_summary.md
+      status: approved
+      role: "Robustness and benchmark comparison evidence."
+    - id: phase6_final_verdict
+      path: ../phase6_final_verdict.md
+      status: approved
+      role: "Phase 6 deployability interpretation."
+    - id: phase7_bear_regime_protection
+      path: ../phase7_bear_regime_protection_summary.md
+      status: approved
+      role: "Bear-regime risk-overlay evidence."
+    - id: phase75_theme_internal_risk
+      path: ../phase75_theme_internal_risk_summary.md
+      status: approved
+      role: "Theme concentration and internal drawdown evidence."
+    - id: phase85_trade_transparency
+      path: ../phase85_explainability_summary.md
+      status: approved_with_warnings
+      role: "Trade ledger, position history, and decision trace consistency."
+  walkforward_reports:
+    - id: phase4_full_system_backtest
+      path: ../phase4_full_system_backtest_summary.md
+      status: approved
+    - id: phase51_robustness_audit_report
+      path: ../phase51_robustness_audit_report.json
+      status: approved
+    - id: phase61b_timing_semantics
+      path: ../phase61b_timing_semantics_summary.md
+      status: approved
+    - id: phase62_live_safe_repricing
+      path: ../phase62_live_safe_repricing_summary.md
+      status: approved
+  policies:
+    - id: phase81_pilot_sizing_policy
+      path: ../phase81_pilot_sizing_policy.md
+      status: approved
+    - id: phase81_strategy_policy
+      path: ../phase81_strategy_policy.yaml
+      status: approved_if_present
+    - id: phase82_paper_trading_policy
+      path: reports/phase82_paper_trading_policy.md
+      status: approved
+  deployment_configs:
+    - id: phase82_paper_trading_config
+      path: config/phase82_paper_trading_config.yaml
+      status: active
+    - id: frozen_strategy_rules
+      path: config/strategy_rules.yaml
+      status: active
+    - id: basket_definitions
+      path: config/basket_definitions.yaml
+      status: active
+    - id: risk_controls
+      path: config/risk_controls.yaml
+      status: active
+    - id: execution_config
+      path: config/execution_config.yaml
+      status: active
+
+archived_artifacts:
+  obsolete_experiments:
+    - id: current_composite_alpha_source
+      status: archived_failed
+      reason: "Stock/factor alpha source was not proven strongly enough for deployment."
+    - id: theme_score_rotation
+      status: archived_failed
+      reason: "Theme score rotation did not beat static theme baskets out of sample."
+    - id: nonlinear_theme_score_transforms
+      status: archived_failed
+      reason: "Kill test did not establish deployable edge."
+    - id: within_theme_stock_selection_alpha
+      status: archived_unproven
+      reason: "Confirmed stock selection alpha was not established."
+
+phase9_outputs:
+  daily_paper_ledger: outputs/phase9_daily_paper_ledger.jsonl
+  daily_deviation_report: reports/phase9_daily_deviation_report.json
+  alpha_attribution_report: reports/phase9_alpha_attribution_report.json
+  graduation_dashboard: reports/phase9_graduation_dashboard.json
+  benchmark_accounts: reports/phase91_benchmark_accounts.json
+  extended_alpha_attribution: reports/phase91_extended_alpha_attribution.json
+  random_baseline: reports/phase91_random_baseline.json

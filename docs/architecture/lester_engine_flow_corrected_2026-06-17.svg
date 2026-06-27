@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="2020" viewBox="0 0 1260 2020">
+  <defs>
+    <style>
+      .bg { fill: #0c0d0c; }
+      .panel { fill: #f7f5ef; stroke: #d9d4c8; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #cfc9bd; stroke-width: 1.4; }
+      .blue { fill: #d9e8f8; stroke: #b6cee6; stroke-width: 1.4; }
+      .red { fill: #faeeee; stroke: #d59090; stroke-width: 1.4; }
+      .green { fill: #eef7ef; stroke: #a8cfae; stroke-width: 1.4; }
+      .muted { fill: #f1eee7; stroke: #d8d1c3; stroke-width: 1.4; }
+      .title { font: 700 21px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #252525; }
+      .subtitle { font: 500 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #484848; }
+      .small { font: 500 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #555; }
+      .tiny { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #666; }
+      .label { font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #2b2b2b; }
+      .section { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #4b4b4b; }
+      .arrow { stroke: #30302e; stroke-width: 2; fill: none; marker-end: url(#arrow); opacity: .82; }
+      .dash { stroke: #6e6a64; stroke-width: 1.6; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrow); opacity: .7; }
+      .note { fill: #fff8df; stroke: #d9c476; stroke-width: 1.2; }
+    </style>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#30302e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1260" height="2020"/>
+
+  <!-- Header -->
+  <rect class="panel" x="125" y="26" width="1010" height="122" rx="12"/>
+  <text class="section" x="630" y="58" text-anchor="middle">Lester Engine v2026-06-17 - corrected runtime contract</text>
+  <rect class="box" x="158" y="76" width="290" height="48" rx="5"/>
+  <text class="title" x="303" y="99" text-anchor="middle">cap3 / vwap-only / tstop21</text>
+  <text class="small" x="303" y="118" text-anchor="middle">profile: lester_engine_v2026_06_17</text>
+  <rect class="box" x="486" y="76" width="300" height="48" rx="5"/>
+  <text class="title" x="636" y="99" text-anchor="middle">30m decision cadence</text>
+  <text class="small" x="636" y="118" text-anchor="middle">quote cache separate; max quote age 120s</text>
+  <rect class="box" x="824" y="76" width="280" height="48" rx="5"/>
+  <text class="title" x="964" y="99" text-anchor="middle">paper-only boundary</text>
+  <text class="small" x="964" y="118" text-anchor="middle">market data only; no order endpoints</text>
+
+  <line class="arrow" x1="630" y1="148" x2="630" y2="186"/>
+
+  <!-- Selector -->
+  <rect class="panel" x="120" y="186" width="1020" height="300" rx="12"/>
+  <text class="section" x="630" y="218" text-anchor="middle">1. Daily selector artifact - opportunity supply, not direct execution</text>
+  <rect class="box" x="154" y="250" width="210" height="74" rx="5"/>
+  <text class="label" x="259" y="277" text-anchor="middle">Candidate pool</text>
+  <text class="subtitle" x="259" y="301" text-anchor="middle">74 rows today</text>
+  <text class="small" x="259" y="319" text-anchor="middle">source: opportunity snapshots</text>
+  <rect class="box" x="396" y="250" width="248" height="74" rx="5"/>
+  <text class="label" x="520" y="277" text-anchor="middle">Selector model</text>
+  <text class="subtitle" x="520" y="301" text-anchor="middle">phase12e old saturation cap v2</text>
+  <text class="small" x="520" y="319" text-anchor="middle">writes point-in-time rows</text>
+  <rect class="box" x="676" y="250" width="406" height="74" rx="5"/>
+  <text class="label" x="879" y="277" text-anchor="middle">Selector lock semantics</text>
+  <text class="subtitle" x="879" y="301" text-anchor="middle">daily scan Top3 + retained 3-trading-day window</text>
+  <text class="small" x="879" y="319" text-anchor="middle">today selected: ARM, WDC, CRDO, QBTS, HIMS, MU</text>
+  <line class="arrow" x1="364" y1="287" x2="392" y2="287"/>
+  <line class="arrow" x1="644" y1="287" x2="672" y2="287"/>
+
+  <rect class="note" x="160" y="350" width="920" height="92" rx="6"/>
+  <text class="label" x="620" y="377" text-anchor="middle">Correction vs old diagram</text>
+  <text class="subtitle" x="620" y="404" text-anchor="middle">It is not simply "lock Top3 candidates". Current artifact has 74 rows, stores 18 rows,</text>
+  <text class="subtitle" x="620" y="428" text-anchor="middle">and the active locked execution watch set is daily scan Top3 plus retained symbols.</text>
+
+  <line class="arrow" x1="630" y1="486" x2="630" y2="526"/>
+
+  <!-- Trigger -->
+  <rect class="blue" x="300" y="526" width="660" height="72" rx="8"/>
+  <text class="title" x="630" y="556" text-anchor="middle">Scheduled/manual snapshot trigger</text>
+  <text class="subtitle" x="630" y="580" text-anchor="middle">POST /investment/shadow-live/phase13/run</text>
+  <text class="small" x="630" y="595" text-anchor="middle">scheduler runs during regular market session; quote refresh endpoint is separate</text>
+
+  <line class="arrow" x1="630" y1="598" x2="630" y2="640"/>
+
+  <!-- Inputs -->
+  <rect class="panel" x="120" y="640" width="1020" height="150" rx="12"/>
+  <text class="section" x="630" y="672" text-anchor="middle">2. Runtime inputs pulled for this snapshot</text>
+  <rect class="box" x="154" y="704" width="285" height="58" rx="5"/>
+  <text class="label" x="296" y="728" text-anchor="middle">Schwab Market Data API</text>
+  <text class="subtitle" x="296" y="750" text-anchor="middle">bid / ask / last / mark / open</text>
+  <rect class="box" x="486" y="704" width="285" height="58" rx="5"/>
+  <text class="label" x="628" y="728" text-anchor="middle">Position ledger</text>
+  <text class="subtitle" x="628" y="750" text-anchor="middle">shadow_positions.json open_positions</text>
+  <rect class="box" x="818" y="704" width="285" height="58" rx="5"/>
+  <text class="label" x="960" y="728" text-anchor="middle">Daily selector rows</text>
+  <text class="subtitle" x="960" y="750" text-anchor="middle">latest_daily_selector_artifact.json</text>
+
+  <line class="arrow" x1="630" y1="790" x2="630" y2="830"/>
+
+  <!-- Exit first -->
+  <rect class="panel" x="120" y="830" width="1020" height="238" rx="12"/>
+  <text class="section" x="630" y="862" text-anchor="middle">3. Open-position exit review runs before new-entry execution</text>
+  <rect class="red" x="150" y="896" width="210" height="118" rx="5"/>
+  <text class="label" x="255" y="923" text-anchor="middle">Hard stop</text>
+  <text class="subtitle" x="255" y="948" text-anchor="middle">current price &lt;= stop</text>
+  <text class="subtitle" x="255" y="972" text-anchor="middle">=> SELL 100%</text>
+  <rect class="red" x="386" y="896" width="210" height="118" rx="5"/>
+  <text class="label" x="491" y="923" text-anchor="middle">Thesis invalidation</text>
+  <text class="subtitle" x="491" y="948" text-anchor="middle">structured event flags</text>
+  <text class="subtitle" x="491" y="972" text-anchor="middle">=> SELL or TRIM</text>
+  <rect class="red" x="622" y="896" width="210" height="118" rx="5"/>
+  <text class="label" x="727" y="923" text-anchor="middle">Market failure</text>
+  <text class="subtitle" x="727" y="948" text-anchor="middle">-5% sell / -3% trim</text>
+  <text class="subtitle" x="727" y="972" text-anchor="middle">with alpha context</text>
+  <rect class="red" x="858" y="896" width="210" height="118" rx="5"/>
+  <text class="label" x="963" y="923" text-anchor="middle">Profit / time exits</text>
+  <text class="subtitle" x="963" y="948" text-anchor="middle">profit trim / trailing</text>
+  <text class="subtitle" x="963" y="970" text-anchor="middle">21d time stop</text>
+  <text class="small" x="963" y="991" text-anchor="middle">&lt;=3% sell; otherwise trim 50%</text>
+
+  <line class="arrow" x1="630" y1="1068" x2="630" y2="1108"/>
+
+  <!-- Entry filters -->
+  <rect class="panel" x="120" y="1108" width="1020" height="388" rx="12"/>
+  <text class="section" x="630" y="1140" text-anchor="middle">4. New-entry filter stack - sequential blocks, exits pass through</text>
+  <rect class="muted" x="150" y="1174" width="290" height="92" rx="5"/>
+  <text class="label" x="295" y="1200" text-anchor="middle">Setup maturity soft block</text>
+  <text class="subtitle" x="295" y="1224" text-anchor="middle">observation-only; selector_gate=false</text>
+  <text class="small" x="295" y="1245" text-anchor="middle">blocks only insufficient data / stage 4 decline</text>
+  <rect class="box" x="486" y="1174" width="290" height="92" rx="5"/>
+  <text class="label" x="631" y="1200" text-anchor="middle">Open-price entry filter</text>
+  <text class="subtitle" x="631" y="1224" text-anchor="middle">current mark > day open required</text>
+  <text class="small" x="631" y="1245" text-anchor="middle">missing open price => fail-open</text>
+  <rect class="box" x="822" y="1174" width="290" height="92" rx="5"/>
+  <text class="label" x="967" y="1200" text-anchor="middle">Buyday VWAP engine</text>
+  <text class="subtitle" x="967" y="1224" text-anchor="middle">mode = vwap_only</text>
+  <text class="small" x="967" y="1245" text-anchor="middle">intraday close must be above VWAP</text>
+  <line class="arrow" x1="440" y1="1220" x2="482" y2="1220"/>
+  <line class="arrow" x1="776" y1="1220" x2="818" y2="1220"/>
+
+  <rect class="red" x="150" y="1300" width="460" height="82" rx="5"/>
+  <text class="label" x="380" y="1327" text-anchor="middle">Risk-off entry control</text>
+  <text class="subtitle" x="380" y="1351" text-anchor="middle">QQQ below 200DMA confirmed => pause new entries</text>
+  <text class="small" x="380" y="1371" text-anchor="middle">short-term risk-off reduces max buys/size; risk warning alone does not pause</text>
+  <rect class="green" x="650" y="1300" width="460" height="82" rx="5"/>
+  <text class="label" x="880" y="1327" text-anchor="middle">Portfolio execution gate</text>
+  <text class="subtitle" x="880" y="1351" text-anchor="middle">1 new buy/day, cap3 target, max gross 45%</text>
+  <text class="small" x="880" y="1371" text-anchor="middle">max-concurrent is not the only blocker; simulator still checks duplicates/session/quotes</text>
+
+  <rect class="note" x="150" y="1410" width="960" height="54" rx="5"/>
+  <text class="subtitle" x="630" y="1433" text-anchor="middle">New Lester profile defaults: core initial 20%, extended alpha 15%.</text>
+  <text class="small" x="630" y="1453" text-anchor="middle">Existing ledger rows can retain older position_cap_pct values; do not infer all open positions were created under this profile.</text>
+
+  <line class="arrow" x1="630" y1="1496" x2="630" y2="1536"/>
+
+  <!-- Simulation -->
+  <rect class="panel" x="120" y="1536" width="1020" height="190" rx="12"/>
+  <text class="section" x="630" y="1568" text-anchor="middle">5. simulate_shadow_run() - paper execution and ledger mutation</text>
+  <rect class="box" x="156" y="1602" width="285" height="78" rx="5"/>
+  <text class="label" x="298" y="1628" text-anchor="middle">BUY paper trade</text>
+  <text class="subtitle" x="298" y="1652" text-anchor="middle">fill = ask + slippage</text>
+  <text class="small" x="298" y="1670" text-anchor="middle">quantity = target_notional // fill</text>
+  <rect class="box" x="488" y="1602" width="285" height="78" rx="5"/>
+  <text class="label" x="630" y="1628" text-anchor="middle">SELL / TRIM paper trade</text>
+  <text class="subtitle" x="630" y="1652" text-anchor="middle">fill = bid - slippage</text>
+  <text class="small" x="630" y="1670" text-anchor="middle">realized PnL calculated against entry</text>
+  <rect class="box" x="820" y="1602" width="285" height="78" rx="5"/>
+  <text class="label" x="962" y="1628" text-anchor="middle">Signal rows</text>
+  <text class="subtitle" x="962" y="1652" text-anchor="middle">all candidates logged</text>
+  <text class="small" x="962" y="1670" text-anchor="middle">blocked_reason explains non-trades</text>
+
+  <line class="arrow" x1="630" y1="1726" x2="630" y2="1766"/>
+
+  <!-- Outputs -->
+  <rect class="panel" x="120" y="1766" width="1020" height="132" rx="12"/>
+  <text class="section" x="630" y="1798" text-anchor="middle">6. Persisted outputs consumed by dashboard and audit</text>
+  <rect class="box" x="150" y="1828" width="210" height="44" rx="5"/>
+  <text class="subtitle" x="255" y="1855" text-anchor="middle">shadow_positions.json</text>
+  <rect class="box" x="386" y="1828" width="230" height="44" rx="5"/>
+  <text class="subtitle" x="501" y="1855" text-anchor="middle">shadow_signal_ledger.jsonl</text>
+  <rect class="box" x="642" y="1828" width="230" height="44" rx="5"/>
+  <text class="subtitle" x="757" y="1855" text-anchor="middle">shadow_paper_trades.jsonl</text>
+  <rect class="box" x="898" y="1828" width="210" height="44" rx="5"/>
+  <text class="subtitle" x="1003" y="1855" text-anchor="middle">shadow_daily_report.json</text>
+
+  <line class="arrow" x1="630" y1="1898" x2="630" y2="1936"/>
+  <rect class="panel" x="140" y="1934" width="980" height="58" rx="8"/>
+  <text class="subtitle" x="630" y="1957" text-anchor="middle">Dashboard reads GET /investment/shadow-live/phase13/report</text>
+  <text class="small" x="630" y="1977" text-anchor="middle">Any real Schwab order remains a separate human-confirmed action.</text>
+</svg>

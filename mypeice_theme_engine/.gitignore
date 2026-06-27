@@ -1,0 +1,12 @@
+# Runtime outputs — not committed
+outputs/shadow_portfolio_daily.csv
+outputs/exposure_log.csv
+outputs/risk_state_log.csv
+outputs/performance_summary.json
+
+# Keep fingerprint committed — it is the audit trail
+# outputs/strategy_fingerprint.json  ← intentionally NOT ignored
+
+__pycache__/
+*.pyc
+.pytest_cache/

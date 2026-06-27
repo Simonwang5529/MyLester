@@ -1,0 +1,17 @@
+# Shadow execution configuration
+
+mode: shadow          # shadow | live (live not implemented)
+# Default rebalance frequency — strategy-level rebalance_freq in strategy_rules.yaml takes precedence
+rebalance_freq: monthly
+
+data:
+  warmup_days: 120    # trading day warmup for vol/MA calculations
+  price_lookback_days: 4  # fallback days for missing prices
+
+outputs:
+  base_dir: outputs
+  shadow_portfolio_daily: outputs/shadow_portfolio_daily.csv
+  exposure_log: outputs/exposure_log.csv
+  risk_state_log: outputs/risk_state_log.csv
+  performance_summary: outputs/performance_summary.json
+  strategy_fingerprint: outputs/strategy_fingerprint.json

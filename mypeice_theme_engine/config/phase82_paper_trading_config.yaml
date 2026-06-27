@@ -1,0 +1,70 @@
+# Phase 8.2: Stage 0 Paper Trading Governance Config
+# Do not modify strategy parameters here — frozen in strategy_rules.yaml
+
+phase: "8.2"
+stage: "stage_0_paper_trading"
+timing_mode: "live_safe"
+
+live_trading_enabled: false
+broker_connection: none
+
+primary_strategy:
+  name: "hybrid__vol20_basket50ma_dd10"
+  role: "PRIMARY"
+  paper_allocation_pct: 100.0
+
+shadow_strategy:
+  name: "hybrid__full_v2_aggressive"
+  role: "SHADOW_ONLY"
+  paper_allocation_pct: 0.0
+
+paper_portfolio:
+  initial_notional: 10000.0
+  currency: "USD"
+
+basket: "et_plus_energy"
+
+benchmarks:
+  - QQQ
+  - SPY
+  - SMH
+  - XLK
+
+transaction_costs:
+  tc_bps: 10
+  slip_bps: 10
+  spread_cost_flag_threshold_bps: 30.0
+
+risk_controls:
+  exposure_jump_threshold_pp: 0.25
+  drawdown_warning_pct: -10.0
+  drawdown_risk_review_pct: -15.0
+  drawdown_stop_condition_pct: -20.0
+  max_stale_price_events_before_block: 3
+  weight_sum_tolerance: 0.01
+
+data:
+  warmup_days: 180
+
+graduation_criteria:
+  min_trading_days: 30
+  max_allowed_drawdown_pct: -15.0
+  max_stale_price_events: 3
+
+performance_expectations:
+  vol20_ann_return_normal_low: 0.20
+  vol20_ann_return_normal_high: 0.45
+  vol20_max_dd_normal_low: -0.25
+  vol20_max_dd_normal_high: -0.45
+  exceptional_period_start: "2024-01-01"
+  exceptional_period_end: "2026-12-31"
+  exceptional_period_label: "exceptional"
+
+outputs:
+  base_dir: "outputs"
+  daily_paper_state: "outputs/phase82_daily_paper_state.csv"
+  daily_paper_orders: "outputs/phase82_daily_paper_orders.csv"
+  daily_paper_pnl: "outputs/phase82_daily_paper_pnl.csv"
+  risk_event_log: "outputs/phase82_risk_event_log.csv"
+  weekly_review: "reports/phase82_weekly_review.md"
+  monthly_review: "reports/phase82_monthly_review.md"
