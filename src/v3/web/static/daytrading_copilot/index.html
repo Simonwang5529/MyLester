@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Day-Trading Scanner</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #111111; --border: #111111;
+    --muted: #666666; --rule: #cccccc;
+    --warn-bg: #f2f2f2; --alert-bg: #111111; --alert-fg: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--fg);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    margin: 0; padding: 20px; font-size: 13px;
+  }
+  h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.08em;
+       text-transform: uppercase; margin: 0 0 4px 0; }
+  /* Three type sizes only: 10 / 13 / 18. Section headers rank by case,
+     tracking and weight rather than a fourth size -- a dense terminal
+     readout stays legible on treatment, not on a size ramp. */
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.10em;
+       text-transform: uppercase; margin: 0 0 10px 0;
+       border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  section { border: 1px solid var(--border); padding: 14px; margin-bottom: 18px; }
+  /* `separate` rather than `collapse`: sticky table cells are unreliable under
+     border-collapse. Borders are drawn on each cell's right/bottom, with the
+     table supplying the top/left edge, so the grid still reads as one rule. */
+  table { border-collapse: separate; border-spacing: 0; width: 100%;
+          border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+  th, td { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+           padding: 4px 8px; text-align: right;
+           font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th { background: var(--warn-bg); text-align: right; font-weight: 600;
+       font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  tbody tr:hover { background: var(--warn-bg); }
+  .stale { color: var(--muted); font-size: 10px; margin-top: 8px; }
+  .banner { background: var(--alert-bg); color: var(--alert-fg); padding: 6px 10px; margin-bottom: 6px; }
+  .warn { background: var(--warn-bg); padding: 6px 10px; margin-bottom: 6px; }
+  .tag { border: 1px solid var(--border); padding: 0 5px; font-size: 10px; }
+  .tag-aplus { background: var(--alert-bg); color: var(--alert-fg); }
+  .neg { color: var(--muted); }
+  .topbar { display: flex; justify-content: space-between; align-items: baseline;
+            border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 18px; }
+  .meta { color: var(--muted); font-size: 10px; }
+  .dot { display: inline-block; width: 7px; height: 7px; background: var(--fg); margin-right: 5px; }
+  .dot-off { background: var(--bg); border: 1px solid var(--fg); }
+  input { border: 1px solid var(--border); padding: 5px; font-family: inherit;
+          font-size: 13px; width: 100%; }
+  label { display: block; font-size: 10px; color: var(--muted);
+          margin-top: 8px; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  button { border: 1px solid var(--border); background: var(--fg); color: var(--bg);
+           padding: 6px 14px; font-family: inherit; font-size: 13px; cursor: pointer;
+           text-transform: uppercase; letter-spacing: 0.06em; }
+  .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .empty { color: var(--muted); padding: 8px 0; }
+  .reasons { color: var(--muted); font-size: 10px; text-align: left; white-space: normal; }
+  .bad { background: var(--warn-bg); }
+  /* The row is wide by design -- a dense terminal readout. Scroll the table,
+     never the page body. # and Symbol pin so the name stays readable while
+     scrolling out to the right-hand columns; border-collapse drops borders on
+     sticky cells, so the divider is redrawn as a shadow. */
+  .scroll-x { overflow-x: auto; }
+  #scanner-section th:nth-child(-n+2),
+  #scanner-section td:nth-child(-n+2) {
+    position: sticky; background: var(--bg); z-index: 1;
+  }
+  #scanner-section th:nth-child(-n+2) { background: var(--warn-bg); z-index: 2; }
+  /* The rank column is pinned to an exact width so the symbol column's `left`
+     offset matches it. Guessing the offset leaves a gap that scrolled columns
+     show through. */
+  #scanner-section th:first-child, #scanner-section td:first-child {
+    left: 0; min-width: 34px; max-width: 34px; }
+  #scanner-section th:nth-child(2), #scanner-section td:nth-child(2) { left: 34px; }
+  #scanner-section tbody tr:hover td:nth-child(-n+2) { background: var(--warn-bg); }
+  .trend-long { background: var(--alert-bg); color: var(--alert-fg); padding: 0 5px; }
+  .trend-short { border: 1px solid var(--border); padding: 0 5px; }
+  .trend-flat { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Day-Trading Scanner</h1>
+  <div class="meta" id="status-line">connecting...</div>
+</div>
+
+<section id="premarket-section">
+  <h2>Premarket Favorites &mdash; 09:00 ET</h2>
+  <div class="meta" style="margin-bottom:10px">
+    Gap up &rarr; daily uptrend &rarr; cleared resistance (not gapping into it) &rarr;
+    room to the next level &rarr; rank. Grades are a triage aid, not a win-rate
+    prediction &mdash; check the daily chart before acting.
+    <button id="pm-refresh" style="margin-left:10px">Rescan</button>
+  </div>
+  <div class="scroll-x">
+  <table>
+    <thead><tr>
+      <th>#</th><th>Symbol</th><th>Grade</th><th>Score</th><th>Gap%</th>
+      <th>Trend</th><th>Cleared</th><th>Next R</th><th>Room%</th><th>Gap ATR</th><th>Daily BO</th>
+    </tr></thead>
+    <tbody id="premarket-body"></tbody>
+  </table>
+  </div>
+  <div class="stale" id="premarket-as-of"></div>
+</section>
+
+<section id="setups-section">
+  <h2>Trade Plans &mdash; 09:30+</h2>
+  <div class="meta" style="margin-bottom:10px">
+    Favorites only, long only. READY = the trigger fired <em>and</em> the next
+    resistance leaves at least 2R &mdash; the only takeable row. PASS = triggered,
+    but a money test failed. WATCH / FORMING = the structure is there and the
+    trigger is not; the entry shown is the level it has to clear. Score is
+    structure quality 0&ndash;100 and does not gate a READY.
+  </div>
+  <div class="scroll-x">
+  <table>
+    <thead><tr>
+      <th>Symbol</th><th>Setup</th><th>Entry</th><th>Stop</th><th>Risk/sh</th>
+      <th>Shares</th><th>2R</th><th>3R</th><th>Next R</th><th>Room (R)</th><th>Status / score</th>
+    </tr></thead>
+    <tbody id="setups-body"></tbody>
+  </table>
+  </div>
+  <div class="stale" id="setups-as-of"></div>
+</section>
+
+<section id="guardrails-section">
+  <h2>Guardrails</h2>
+  <div id="guardrails-body" class="empty">Loading...</div>
+</section>
+
+<section id="alerts-section">
+  <h2>A+ Alerts</h2>
+  <div id="alerts-body" class="empty">No A+ candidates yet.</div>
+</section>
+
+<section id="scanner-section">
+  <h2>Ranked Candidates</h2>
+  <div class="meta" style="margin-bottom:10px">
+    Pool is filtered to daily uptrend (close &gt; 9EMA &gt; 20SMA, both rising).
+    9EMA / 20SMA columns are intraday 1-minute, computed for the top names only.
+  </div>
+  <div class="scroll-x">
+  <table>
+    <thead><tr>
+      <th>#</th><th>Symbol</th><th>Score</th><th>Status</th>
+      <th>Trend</th><th>Price</th><th>9EMA</th><th>20SMA</th>
+      <th>&Delta;9EMA</th><th>&Delta;ATR</th>
+      <th>Bid</th><th>Ask</th><th>Spread</th><th>Spr%</th>
+      <th>RVOL</th><th>Volume</th><th>ADV</th>
+      <th>Gap%</th><th>Chg%</th><th>ATR</th><th>ATR%</th>
+      <th>Float</th><th>Mkt Cap</th>
+    </tr></thead>
+    <tbody id="scanner-body"></tbody>
+  </table>
+  </div>
+  <div class="stale" id="scanner-as-of"></div>
+</section>
+
+<section id="calc-section">
+  <h2>Trade Calculator + Checklist</h2>
+  <div class="calc-grid">
+    <div>
+      <label for="calc-ticker">Ticker</label>
+      <input id="calc-ticker">
+      <label for="calc-setup">Setup label (your own judgment)</label>
+      <input id="calc-setup" placeholder="breakout / retracement / reversal">
+      <label for="calc-entry">Entry</label>
+      <input id="calc-entry" type="number" step="0.01">
+      <label for="calc-stop">Stop</label>
+      <input id="calc-stop" type="number" step="0.01">
+      <label for="calc-target">Target</label>
+      <input id="calc-target" type="number" step="0.01">
+      <label for="calc-risk">Risk $</label>
+      <input id="calc-risk" type="number" step="1">
+    </div>
+    <div>
+      <label>Shares</label><div id="calc-shares">-</div>
+      <label>R:R</label><div id="calc-rr">-</div>
+      <div id="calc-warning" style="margin-top:10px"></div>
+      <div style="margin-top:10px"><button id="calc-confirm">Confirm this trade</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="journal-section">
+  <h2>Journal</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Ticker</th><th>Setup</th><th>Entry</th><th>Stop</th>
+      <th>Target</th><th>Shares</th><th>R:R</th></tr></thead>
+    <tbody id="journal-body"></tbody>
+  </table>
+</section>
+
+<script>
+const pct = (v, d = 2) => v === null || v === undefined ? "-" : (v * 100).toFixed(d) + "%";
+const num = (v, d = 2) => v === null || v === undefined ? "-" : v.toFixed(d);
+
+function human(v) {
+  if (v === null || v === undefined) return "-";
+  const a = Math.abs(v);
+  if (a >= 1e12) return (v / 1e12).toFixed(1) + "T";
+  if (a >= 1e9) return (v / 1e9).toFixed(1) + "B";
+  if (a >= 1e6) return (v / 1e6).toFixed(1) + "M";
+  if (a >= 1e3) return (v / 1e3).toFixed(0) + "K";
+  return v.toFixed(0);
+}
+
+function fmtAsOf(iso) {
+  return iso ? "as of " + new Date(iso).toLocaleTimeString() : "no data yet";
+}
+
+const signed = (v) => v === null || v === undefined ? "-"
+  : (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%";
+
+// Intraday trend is absent (null) for rows below the enrichment cut-off, and
+// for a symbol whose bars failed to load. "-" reads as "not measured here",
+// which is the honest rendering -- it is not a NEUTRAL reading.
+function trendCells(t) {
+  if (!t) return "<td class='trend-flat'>-</td>";
+  const cls = t.state === "LONG" ? "trend-long"
+            : t.state === "SHORT" ? "trend-short" : "trend-flat";
+  return "<td><span class='" + cls + "'>" + t.state.replace("INSUFFICIENT_DATA", "n/a") + "</span></td>";
+}
+
+function maCells(t) {
+  if (!t) return "<td>-</td><td>-</td><td>-</td><td>-</td>";
+  const d = t.distance_to_fast;
+  const dTxt = d === null || d === undefined ? "-"
+    : (d >= 0 ? "+" : "") + d.toFixed(3);
+  const a = t.distance_to_fast_atr;
+  const aTxt = a === null || a === undefined ? "-"
+    : (a >= 0 ? "+" : "") + a.toFixed(2) + "R";
+  return "<td>" + num(t.fast, 3) + "</td><td>" + num(t.slow, 3) + "</td>" +
+         "<td>" + dTxt + "</td><td>" + aTxt + "</td>";
+}
+
+async function refreshScanner() {
+  let body;
+  try {
+    const resp = await fetch("/api/scanner/top");
+    if (!resp.ok) throw new Error(resp.status);
+    body = await resp.json();
+  } catch (e) {
+    // Leave the last known rows on screen; only mark them stale. Blanking the
+    // table on a transient failure is worse than showing a timestamped snapshot.
+    document.getElementById("status-line").textContent = "scanner unreachable";
+    return;
+  }
+
+  const rows = body.rows || [];
+  document.getElementById("scanner-body").innerHTML = rows.length ? rows.map((r, i) =>
+    "<tr><td>" + (i + 1) + "</td>" +
+    "<td>" + r.symbol + "</td>" +
+    "<td><b>" + r.score.toFixed(0) + "</b></td>" +
+    "<td><span class='tag" + (r.status === "A+" ? " tag-aplus" : "") + "'>" + r.status + "</span></td>" +
+    trendCells(r.intraday) +
+    "<td>" + num(r.price) + "</td>" + maCells(r.intraday) +
+    "<td>" + num(r.bid) + "</td><td>" + num(r.ask) + "</td>" +
+    "<td>" + num(r.spread) + "</td><td>" + pct(r.spread_pct, 3) + "</td>" +
+    "<td>" + (r.rvol === null ? "-" : r.rvol.toFixed(1) + "x") + "</td>" +
+    "<td>" + human(r.volume) + "</td><td>" + human(r.adv_20d) + "</td>" +
+    "<td>" + signed(r.gap_pct) + "</td><td>" + signed(r.change_pct) + "</td>" +
+    "<td>" + num(r.atr) + "</td><td>" + pct(r.atr_pct, 1) + "</td>" +
+    "<td>" + human(r.float_shares) + "</td><td>" + human(r.market_cap) + "</td></tr>"
+  ).join("") : "<tr><td colspan='23' class='empty'>No candidates above the display floor." +
+      (Object.keys(body.reject_counts || {}).length
+        ? " &nbsp;Rejected: " + Object.entries(body.reject_counts)
+            .map(([k, v]) => k + "=" + v).join(", ")
+        : "") + "</td></tr>";
+
+  document.getElementById("scanner-as-of").textContent =
+    fmtAsOf(body.as_of) + " · universe " + (body.universe_size ?? "?") +
+    " names (" + (body.universe_date || "not built") + ") · " +
+    rows.length + " passing filters";
+
+  const dotClass = body.stream_connected ? "dot" : "dot dot-off";
+  document.getElementById("status-line").innerHTML =
+    "<span class='" + dotClass + "'></span>" +
+    (body.stream_connected ? "stream live" : "stream down") +
+    " · " + new Date().toLocaleTimeString();
+
+  const alerts = body.alerts || [];
+  document.getElementById("alerts-body").innerHTML = alerts.length ? alerts.slice().reverse().map(a =>
+    "<div class='banner'>" + new Date(a.ts).toLocaleTimeString() + " — <b>" + a.symbol +
+    "</b> score " + a.score.toFixed(0) + " · " + num(a.price) +
+    " · spread " + num(a.spread) +
+    " · RVOL " + (a.rvol === null ? "-" : a.rvol.toFixed(1) + "x") +
+    " · gap " + signed(a.gap_pct) + "</div>"
+  ).join("") : "<div class='empty'>No A+ candidates yet.</div>";
+}
+
+async function refreshGuardrails() {
+  const resp = await fetch("/api/guardrails");
+  const body = await resp.json();
+  const s = body.state;
+  const banners = [];
+  if (s.daily_loss_limit_hit) banners.push('<div class="banner">DAILY LOSS LIMIT HIT: ' + s.realized_pnl.toFixed(2) + '</div>');
+  if (s.profit_protection_triggered) banners.push('<div class="warn">Protect profits: peak ' + s.peak_pnl.toFixed(2) + ', now ' + s.realized_pnl.toFixed(2) + '</div>');
+  if (s.consecutive_loss_alert) banners.push('<div class="warn">' + s.consecutive_losses + ' losing trades in a row -- consider lowering risk</div>');
+  document.getElementById("guardrails-body").innerHTML =
+    banners.join("") +
+    "<div>Realized P&amp;L today: " + s.realized_pnl.toFixed(2) + " (peak " + s.peak_pnl.toFixed(2) + ")</div>" +
+    "<div>Closing trades today: " + s.day_trade_count + "</div>" +
+    "<div class='stale'>" + fmtAsOf(body.as_of) + "</div>";
+}
+
+async function refreshJournal() {
+  const resp = await fetch("/api/journal");
+  const body = await resp.json();
+  document.getElementById("journal-body").innerHTML = body.trades.map(t =>
+    "<tr><td>" + t.ts + "</td><td>" + t.ticker + "</td><td>" + t.setup_label + "</td><td>" +
+    t.entry + "</td><td>" + t.stop + "</td><td>" + t.target + "</td><td>" +
+    t.shares + "</td><td>" + t.risk_reward.toFixed(2) + "</td></tr>"
+  ).join("");
+}
+
+function recomputeCalculator() {
+  const entry = parseFloat(document.getElementById("calc-entry").value);
+  const stop = parseFloat(document.getElementById("calc-stop").value);
+  const target = parseFloat(document.getElementById("calc-target").value);
+  const risk = parseFloat(document.getElementById("calc-risk").value);
+  const warningEl = document.getElementById("calc-warning");
+  warningEl.innerHTML = "";
+  if (!isFinite(entry) || !isFinite(stop) || Math.abs(entry - stop) < 1e-9) {
+    document.getElementById("calc-shares").textContent = "-";
+    document.getElementById("calc-rr").textContent = "-";
+    return { valid: false };
+  }
+  const shares = isFinite(risk) ? Math.floor(risk / Math.abs(entry - stop)) : null;
+  const rr = isFinite(target) ? Math.abs(target - entry) / Math.abs(entry - stop) : null;
+  document.getElementById("calc-shares").textContent = shares === null ? "-" : shares;
+  document.getElementById("calc-rr").textContent = rr === null ? "-" : rr.toFixed(2);
+  const stopDistance = Math.abs(entry - stop);
+  if (rr !== null && rr < 2) warningEl.innerHTML += '<div class="warn">R:R below 2:1</div>';
+  // The strategy this scanner ranks for assumes a $0.03-$0.15 technical stop;
+  // a stop far outside that band means the scanner's stop-quality score was
+  // ranking for a trade you are not actually taking.
+  if (stopDistance > 0.15) warningEl.innerHTML += '<div class="warn">Stop ' + stopDistance.toFixed(2) + ' is wider than the $0.15 the scanner ranks for</div>';
+  return { valid: shares !== null && rr !== null, shares, rr, entry, stop, target };
+}
+
+for (const id of ["calc-entry", "calc-stop", "calc-target", "calc-risk"]) {
+  document.getElementById(id).addEventListener("input", recomputeCalculator);
+}
+
+document.getElementById("calc-confirm").addEventListener("click", async () => {
+  const calc = recomputeCalculator();
+  if (!calc.valid) { alert("Fill in entry/stop/target/risk first."); return; }
+  const ticker = document.getElementById("calc-ticker").value.trim();
+  const setupLabel = document.getElementById("calc-setup").value.trim();
+  if (!ticker || !setupLabel) { alert("Fill in ticker and setup label."); return; }
+  await fetch("/api/journal", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ticker, setup_label: setupLabel, entry: calc.entry, stop: calc.stop,
+      target: calc.target, shares: calc.shares, risk_reward: calc.rr,
+    }),
+  });
+  await refreshJournal();
+});
+
+
+// ---------------------------------------------------------------- Engine 1/2
+const yn = (b) => b ? "YES" : "no";
+
+function reasonRow(cols, reasons) {
+  if (!reasons || !reasons.length) return "";
+  return "<tr><td colspan='" + cols + "' class='reasons'>" + reasons.join(" &middot; ") + "</td></tr>";
+}
+
+async function refreshPremarket(force) {
+  let body;
+  try {
+    const r = await fetch("/api/premarket/favorites" + (force ? "?refresh=true" : ""));
+    body = await r.json();
+  } catch (e) { return; }
+  const rows = body.favorites || [];
+  document.getElementById("premarket-body").innerHTML = rows.length ? rows.map((f, i) => {
+    const cleared = f.cleared ? num(f.cleared.price) : (f.overhead ? "INTO " + num(f.overhead.price) : "-");
+    const clearedCls = f.cleared ? "" : (f.overhead ? " class='bad'" : "");
+    const gradeCls = (f.grade || "").startsWith("A") ? " tag-aplus" : "";
+    return "<tr>" +
+      "<td>" + (i + 1) + "</td><td>" + f.symbol + "</td>" +
+      "<td><span class='tag" + gradeCls + "'>" + f.grade + "</span></td>" +
+      "<td><b>" + (f.score ?? 0).toFixed(0) + "</b></td>" +
+      "<td>" + signed(f.gap_pct) + "</td>" +
+      "<td>" + (f.trend_score ?? 0).toFixed(0) + "</td>" +
+      "<td" + clearedCls + ">" + cleared + "</td>" +
+      "<td>" + (f.next_resistance ? num(f.next_resistance.price) : "none") + "</td>" +
+      "<td>" + (f.room_pct === null || f.room_pct === undefined ? "-" : pct(f.room_pct, 1)) + "</td>" +
+      "<td>" + (f.gap_atr ?? 0).toFixed(1) + "R</td>" +
+      "<td>" + yn(f.htf_breakout) + "</td></tr>" +
+      reasonRow(11, f.reasons);
+  }).join("") : "<tr><td colspan='11' class='empty'>" +
+      (body.error ? "Engine 1: " + body.error : "No favorites yet &mdash; press Rescan during premarket.") +
+      "</td></tr>";
+  document.getElementById("premarket-as-of").textContent = fmtAsOf(body.as_of);
+}
+
+async function refreshSetups() {
+  let body;
+  try {
+    const r = await fetch("/api/setups");
+    body = await r.json();
+  } catch (e) { return; }
+  const plans = body.plans || [];
+  document.getElementById("setups-body").innerHTML = plans.length ? plans.map(p =>
+    "<tr>" +
+    "<td>" + p.symbol + "</td><td>" + p.setup + "</td>" +
+    "<td>" + num(p.entry) + "</td><td>" + num(p.stop) + "</td>" +
+    "<td>" + num(p.risk_per_share, 3) + "</td><td>" + p.shares + "</td>" +
+    "<td>" + num(p.target_2r) + "</td><td>" + num(p.target_3r) + "</td>" +
+    "<td>" + (p.next_resistance === null || p.next_resistance === undefined ? "none" : num(p.next_resistance)) + "</td>" +
+    "<td>" + (p.room_r === null || p.room_r === undefined ? "-" : p.room_r.toFixed(2) + "R") + "</td>" +
+    "<td><span class='tag" + (p.tradeable ? " tag-aplus" : "") + "'>" + (p.status || (p.tradeable ? "READY" : "PASS")) + "</span> " + Math.round(p.score || 0) + "</td>" +
+    "</tr>" + reasonRow(11, p.reasons)
+  ).join("") : "<tr><td colspan='11' class='empty'>No setup on the favorites yet.</td></tr>";
+  document.getElementById("setups-as-of").textContent = fmtAsOf(body.as_of);
+}
+
+document.getElementById("pm-refresh").addEventListener("click", () => refreshPremarket(true));
+refreshPremarket(false);
+refreshSetups();
+setInterval(() => refreshPremarket(false), 60_000);
+setInterval(refreshSetups, 15_000);
+
+refreshScanner();
+refreshGuardrails();
+refreshJournal();
+setInterval(refreshScanner, 2_000);
+setInterval(refreshGuardrails, 60_000);
+setInterval(refreshJournal, 30_000);
+</script>
+</body>
+</html>

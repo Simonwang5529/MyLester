@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MYPEICE Console</title>
+    <link rel="stylesheet" href="/dashboard/static/dashboard.operator.css?v=operator-console-20260705-current" />
+  </head>
+  <body>
+    <div class="bg-canvas" aria-hidden="true"></div>
+    <main class="command-shell">
+      <header class="topbar">
+        <div class="brand-line">
+          <span class="brand-mark">M</span>
+          <div class="brand-copy">
+            <h1>MYPEICE</h1>
+            <p>Command · shadow only</p>
+          </div>
+        </div>
+
+        <nav class="page-nav" role="tablist">
+          <button class="nav-tab active" data-page="today" role="tab" aria-selected="true">
+            <span class="nav-tab-kicker">Portfolio</span>
+            Today Command
+          </button>
+          <button class="nav-tab" data-page="trading" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Live</span>
+            Trading Desk
+          </button>
+          <button class="nav-tab" data-page="compare" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Paper Race</span>
+            V1 V3
+          </button>
+          <button class="nav-tab" data-page="tradingagent_v3" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">V3</span>
+            TradingAgent
+          </button>
+          <button class="nav-tab" data-page="sip_paper" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Unvalidated</span>
+            SIP Paper Lane
+          </button>
+          <button class="nav-tab" data-page="market_context" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Observation</span>
+            Market Context
+          </button>
+          <button class="nav-tab" data-page="research_audit" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Audit</span>
+            Research Audit
+          </button>
+          <button class="nav-tab" data-page="swing_radar" role="tab" aria-selected="false">
+            <span class="nav-tab-kicker">Swing</span>
+            Swing Radar
+          </button>
+        </nav>
+
+        <div class="topbar-actions" aria-label="Runtime status and actions">
+          <div class="status-row">
+            <span class="status-chip safety-chip">L2 · Shadow Only</span>
+            <span class="status-chip" id="broker-sync-chip" role="status" aria-live="polite">Schwab market data</span>
+            <span class="status-chip" id="updated-chip" role="status" aria-live="polite">Updated --</span>
+          </div>
+          <div class="action-row">
+            <span class="status-chip timer-chip" id="auto-refresh-chip">Auto 15m</span>
+            <button id="refresh-button" type="button">Refresh</button>
+            <button id="run-shadow-button" class="primary-action" type="button">Run Shadow</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page: Today Command -->
+      <section class="page" id="page-today" role="tabpanel">
+        <article class="board board-command" aria-labelledby="today-command-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Today Holdings</span>
+              <h2 id="today-command-title">Portfolio Command</h2>
+            </div>
+            <span class="verdict-pill" id="command-verdict">Loading</span>
+          </div>
+
+          <section class="hero-verdict" data-tone="warning">
+            <div class="hero-verdict-row">
+              <div>
+                <span class="hero-verdict-label">Holdings Command</span>
+                <div class="hero-verdict-value">&gt; <strong id="command-text">--</strong>_</div>
+              </div>
+              <div>
+                <span class="hero-verdict-label">Portfolio Decision</span>
+                <p class="hero-verdict-note" id="decision-text">--</p>
+              </div>
+            </div>
+            <div class="hero-verdict-foot">
+              <span class="hero-verdict-label">Optimization Check</span>
+              <strong id="evaluation-text">--</strong>
+            </div>
+          </section>
+
+          <section class="quiet-panel compact-panel full-span mx-12 mb-12">
+            <h3>Live Schwab Holdings</h3>
+            <div id="live-holdings-status" class="row-meta">Waiting for account read.</div>
+            <div id="live-holdings-list" class="row-stack live-holdings-list"></div>
+          </section>
+
+          <section class="quiet-panel full-span mx-12 mb-12" id="today-evidence-panel">
+            <h3>Decision Evidence</h3>
+            <div id="evidence-list" class="evidence-grid"></div>
+          </section>
+
+          <section class="quiet-panel full-span mx-12 mb-12" id="lester-today-report-panel">
+            <div class="panel-title-row">
+              <h3>Lester Daily Report</h3>
+              <span class="section-note" id="lester-today-report-mode">Loading</span>
+            </div>
+            <div id="lester-today-report" class="lester-report-body">Waiting for Lester report.</div>
+          </section>
+        </article>
+      </section>
+
+      <!-- Page: Trading Desk -->
+      <section class="page hidden" id="page-trading" role="tabpanel">
+        <article class="board board-live" aria-labelledby="live-board-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Live</span>
+              <h2 id="live-board-title">Trading Desk</h2>
+            </div>
+            <span class="verdict-pill shadow-pill" id="shadow-status-pill">Shadow Syncing</span>
+          </div>
+
+          <section class="hero-verdict" data-tone="warning">
+            <div class="hero-verdict-row">
+              <div>
+                <span class="hero-verdict-label">Phase 13</span>
+                <div class="hero-verdict-value">&gt; <strong id="shadow-verdict">--</strong>_</div>
+              </div>
+              <div>
+                <span class="hero-verdict-label">Quote / Session</span>
+                <p class="hero-verdict-note" id="quote-status">--</p>
+              </div>
+            </div>
+            <div class="hero-verdict-foot">
+              <span class="hero-verdict-label">Paper Trades</span>
+              <strong id="paper-trade-count">--</strong>
+            </div>
+          </section>
+
+          <section class="quiet-panel shadow-summary-panel">
+            <div class="panel-title-row">
+              <h3>Trading Desk Summary</h3>
+              <span id="shadowlive-summary-mode" class="section-note">Loading</span>
+            </div>
+            <p id="shadowlive-summary-copy" class="shadow-summary-copy">Loading trading desk summary.</p>
+          </section>
+
+          <section class="live-now-grid">
+            <div class="live-now-box detecting-box">
+              <span>Detecting Now</span>
+              <strong id="detecting-now">--</strong>
+              <small id="detecting-detail">Waiting for shadow signal ledger.</small>
+            </div>
+            <div class="live-now-box trading-box">
+              <span>Shadow Trading Now</span>
+              <strong id="trading-now">--</strong>
+              <small id="trading-detail">No simulated fill yet.</small>
+            </div>
+          </section>
+
+          <section id="decision-summary" class="decision-summary-grid" aria-label="Trading desk decision summary"></section>
+
+        <nav class="live-view-menu" role="tablist" aria-label="Trading desk views">
+            <button id="live-view-tab-premarket" class="live-view-button active" type="button" data-live-view="premarket" role="tab" aria-controls="live-view-premarket" aria-selected="true">Pre-Market</button>
+            <button id="live-view-tab-runtime" class="live-view-button" type="button" data-live-view="runtime" role="tab" aria-controls="live-view-runtime" aria-selected="false" tabindex="-1">Runtime</button>
+            <button id="live-view-tab-evidence" class="live-view-button" type="button" data-live-view="evidence" role="tab" aria-controls="live-view-evidence" aria-selected="false" tabindex="-1">Evidence</button>
+          </nav>
+
+          <section id="live-view-premarket" class="quiet-panel live-view-panel live-view-focus">
+            <div class="panel-title-row">
+              <h3>Pre-Market Focus</h3>
+              <span id="premarket-source" class="section-note">--</span>
+            </div>
+            <div id="premarket-focus" class="data-table-wrap"></div>
+          </section>
+
+          <div id="live-view-runtime" class="subgrid live-view-panel hidden">
+            <section class="quiet-panel">
+              <h3>Current Shadow Positions</h3>
+              <div id="live-positions" class="row-stack"></div>
+            </section>
+            <section class="quiet-panel">
+              <h3>Paper Ledger Since Yesterday</h3>
+              <p class="section-note">Historical shadow fills, not current instructions.</p>
+              <div id="recent-orders" class="row-stack"></div>
+            </section>
+            <section class="quiet-panel full-span">
+              <h3>Current Signal Queue</h3>
+              <div id="live-radar" class="data-table-wrap"></div>
+            </section>
+            <section class="quiet-panel full-span">
+              <div class="panel-title-row">
+                <h3>Research Evidence</h3>
+                <span id="research-evidence-status" class="section-note">observation-only</span>
+              </div>
+              <p class="section-note">Research evidence is observation-only and cannot change Lester decisions.</p>
+              <div id="research-evidence-panel" class="research-evidence-panel"></div>
+            </section>
+          </div>
+
+          <div id="live-view-evidence" class="subgrid live-view-panel hidden">
+            <section class="quiet-panel shadow-ledger-panel ledger-collapsed">
+              <div class="panel-title-row">
+                <h3>Diagnostics Ledger</h3>
+                <button id="shadow-ledger-toggle" class="panel-icon-button" type="button" aria-expanded="false" aria-controls="shadow-ledger">Expand</button>
+              </div>
+              <div id="shadow-ledger" class="metric-stack"></div>
+            </section>
+            <section class="quiet-panel">
+              <h3>Universe Plumbing</h3>
+              <div id="universe-plumbing" class="metric-stack"></div>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <!-- Page: Lester v0/v1 parallel paper accounts (observation-only) -->
+      <section class="page hidden" id="page-compare" role="tabpanel">
+        <article class="board" aria-labelledby="compare-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Parallel Paper Accounts</span>
+              <h2 id="compare-title">Lester V1 vs TradingAgents V3</h2>
+            </div>
+            <span class="verdict-pill" id="compare-status">Loading</span>
+          </div>
+          <div id="compare-root"></div>
+        </article>
+      </section>
+
+      <!-- Page: TradingAgent V3 selector shadow (observation-only) -->
+      <section class="page hidden" id="page-tradingagent_v3" role="tabpanel">
+        <article class="board" aria-labelledby="tradingagent-v3-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Observation-only</span>
+              <h2 id="tradingagent-v3-title">TradingAgent V3</h2>
+            </div>
+            <span class="verdict-pill" id="tradingagent-v3-status">Loading</span>
+          </div>
+          <div id="tradingagent-v3-root"></div>
+        </article>
+      </section>
+
+      <!-- Page: SIP H1 paper lane (paper-only, provisional UNVALIDATED policy) -->
+      <section class="page hidden" id="page-sip_paper" role="tabpanel">
+        <article class="board" aria-labelledby="sip-paper-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Paper-only · Unvalidated</span>
+              <h2 id="sip-paper-title">SIP H1 Paper Lane</h2>
+            </div>
+            <span class="verdict-pill" id="sip-paper-status">Loading</span>
+          </div>
+          <div id="sip-paper-root"></div>
+        </article>
+      </section>
+
+      <!-- Page: Market Context Engine (observation-only) -->
+      <section class="page hidden" id="page-market_context" role="tabpanel">
+        <article class="board" aria-labelledby="market-context-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Observation-only</span>
+              <h2 id="market-context-title">Market Context Engine</h2>
+            </div>
+            <span class="verdict-pill" id="market-context-status">Loading</span>
+          </div>
+          <div id="market-context-root"></div>
+        </article>
+      </section>
+
+      <!-- Page: Research Audit -->
+      <section class="page hidden" id="page-research_audit" role="tabpanel">
+        <article class="board" aria-labelledby="research-audit-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Observation-only</span>
+              <h2 id="research-audit-title">Research Audit</h2>
+            </div>
+            <span class="verdict-pill" id="research-audit-status">Loading</span>
+          </div>
+          <div id="research-audit-root"></div>
+        </article>
+      </section>
+
+      <!-- Page: Swing Radar -->
+      <section class="page hidden" id="page-swing_radar" role="tabpanel">
+        <article class="board" aria-labelledby="swing-radar-title">
+          <div class="board-head">
+            <div>
+              <span class="kicker">Observation-only · Swing V2</span>
+              <h2 id="swing-radar-title">Swing Radar</h2>
+            </div>
+            <span class="verdict-pill" id="swing-radar-status">Loading</span>
+          </div>
+          <div id="swing-radar-root"></div>
+        </article>
+      </section>
+    </main>
+
+    <script src="/dashboard/static/dashboard.js?v=operator-console-20260716-sip-catalyst"></script>
+    <script>
+      (function () {
+        const tabs = Array.from(document.querySelectorAll('.nav-tab'));
+        const pages = Array.from(document.querySelectorAll('.page'));
+        const tabByPage = Object.create(null);
+
+        function activePagePanel(target) {
+          return document.getElementById('page-' + target);
+        }
+
+        tabs.forEach(function (tab, index) {
+          const target = tab.dataset.page;
+          tabByPage[target] = tab;
+          tab.setAttribute('id', 'tab-' + target);
+          tab.setAttribute('aria-controls', 'page-' + target);
+          tab.setAttribute('tabindex', String(index === 0 ? 0 : -1));
+
+          tab.addEventListener('click', function () {
+            showPage(target);
+          });
+
+          tab.addEventListener('keydown', function (event) {
+            const key = event.key;
+            const idx = tabs.indexOf(tab);
+            if (!Number.isFinite(idx)) return;
+
+            let next = idx;
+            if (key === 'ArrowRight' || key === 'ArrowDown') {
+              next = (idx + 1) % tabs.length;
+            } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+              next = (idx - 1 + tabs.length) % tabs.length;
+            } else if (key === 'Home') {
+              next = 0;
+            } else if (key === 'End') {
+              next = tabs.length - 1;
+            } else if (key === 'Enter' || key === ' ') {
+              event.preventDefault();
+              showPage(target);
+              return;
+            } else {
+              return;
+            }
+
+            event.preventDefault();
+            tabs[next].focus();
+            showPage(tabs[next].dataset.page);
+          });
+        });
+
+        pages.forEach(function (page) {
+          page.setAttribute('tabindex', '-1');
+        });
+
+        function showPage(target) {
+          tabs.forEach(function (t) {
+            const active = t.dataset.page === target;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.setAttribute('tabindex', active ? '0' : '-1');
+          });
+
+          pages.forEach(function (page) {
+            const active = page.id === 'page-' + target;
+            page.classList.toggle('hidden', !active);
+            page.setAttribute('aria-hidden', active ? 'false' : 'true');
+          });
+
+          const nextPage = activePagePanel(target);
+          if (nextPage) {
+            nextPage.focus();
+          }
+
+          if (target === 'compare' && window.loadParallelAccountComparison) {
+            window.loadParallelAccountComparison();
+          }
+          if (target === 'tradingagent_v3' && window.loadV3TradingAgentsSelector) {
+            window.loadV3TradingAgentsSelector();
+          }
+          if (target === 'sip_paper' && window.loadSipPaperLane) {
+            window.loadSipPaperLane();
+          }
+          if (target === 'market_context' && window.loadMarketContext) {
+            window.loadMarketContext();
+          }
+          if (target === 'research_audit' && window.loadResearchAudit) {
+            window.loadResearchAudit();
+          }
+          if (target === 'swing_radar' && window.loadSwingRadar) {
+            window.loadSwingRadar();
+          }
+        }
+
+        const viewName = window.location.pathname.split('/').filter(Boolean).pop();
+        const initialPage = viewName === 'compare'
+          ? 'compare'
+          : viewName === 'sip_paper'
+            ? 'sip_paper'
+            : viewName === 'tradingagent_v3'
+            ? 'tradingagent_v3'
+            : viewName === 'market_context'
+              ? 'market_context'
+              : viewName === 'research_audit'
+                ? 'research_audit'
+                : viewName === 'swing_radar'
+                  ? 'swing_radar'
+                  : viewName === 'today'
+                    ? 'today'
+                    : 'trading';
+
+        showPage(initialPage);
+      })();
+    </script>
+  </body>
+</html>

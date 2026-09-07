@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phase 9.1 Review Ledger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f6f5ef;
+        --panel: #ffffff;
+        --ink: #111712;
+        --muted: #69746d;
+        --line: #d9dfd8;
+        --soft: #eef2ed;
+        --green: #14784e;
+        --red: #b6403a;
+        --amber: #a86b0c;
+        --shadow: 0 18px 44px rgba(28, 43, 34, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 18% 0%, rgba(13, 109, 103, 0.1), transparent 34%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+      }
+
+      .shell {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 28px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: clamp(30px, 5vw, 56px);
+        line-height: 0.95;
+        letter-spacing: -0.04em;
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .button {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 10px 12px;
+        cursor: pointer;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(150px, 1fr));
+        gap: 12px;
+        margin: 18px 0;
+      }
+
+      .card,
+      .panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .card {
+        min-height: 118px;
+        padding: 14px;
+      }
+
+      .card span,
+      .panel-label {
+        color: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        text-transform: uppercase;
+      }
+
+      .card strong {
+        display: block;
+        margin: 12px 0 8px;
+        font-size: 30px;
+        line-height: 1;
+        overflow-wrap: anywhere;
+      }
+
+      .good {
+        color: var(--green);
+      }
+
+      .bad {
+        color: var(--red);
+      }
+
+      .warn {
+        color: var(--amber);
+      }
+
+      .panel {
+        margin: 14px 0;
+        padding: 16px;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .panel h2 {
+        margin: 4px 0 0;
+        font-size: 22px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        min-height: 36px;
+        border: 1px solid var(--line);
+        background: #fbfcfa;
+        padding: 7px 9px;
+      }
+
+      .table-wrap {
+        width: 100%;
+        max-height: 480px;
+        overflow: auto;
+        border: 1px solid var(--line);
+      }
+
+      table {
+        width: 100%;
+        min-width: 980px;
+        border-collapse: collapse;
+        background: var(--panel);
+      }
+
+      th,
+      td {
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+        font-size: 12px;
+      }
+
+      th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--soft);
+        font-family: "IBM Plex Mono", monospace;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      td {
+        font-family: "IBM Plex Mono", monospace;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 22px 0 10px;
+      }
+
+      .tab {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 9px 11px;
+        cursor: pointer;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+      }
+
+      .tab.active {
+        background: var(--ink);
+        color: #cce96c;
+      }
+
+      .raw-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(260px, 1fr));
+        gap: 12px;
+      }
+
+      pre {
+        max-height: 360px;
+        overflow: auto;
+        margin: 0;
+        padding: 12px;
+        background: #111712;
+        color: #dfe9df;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 980px) {
+        .shell {
+          padding: 18px;
+        }
+
+        .topbar {
+          display: grid;
+        }
+
+        .summary-grid,
+        .raw-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .card strong {
+          font-size: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>Phase 9.1 Review Ledger</h1>
+          <p>Standalone audit page for paper simulation records, trade ledger, benchmark comparison, random baseline, and attribution evidence.</p>
+        </div>
+        <button class="button" id="refresh">Refresh Data</button>
+      </header>
+
+      <section class="summary-grid" id="summary"></section>
+
+      <section class="panel" id="trade-summary-panel"></section>
+
+      <nav class="tabs" id="tabs"></nav>
+
+      <section class="panel" id="panel"></section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-label">Raw Evidence</span>
+            <h2>Source JSON</h2>
+          </div>
+        </div>
+        <div class="raw-grid">
+          <pre id="raw-benchmark"></pre>
+          <pre id="raw-random"></pre>
+          <pre id="raw-attribution"></pre>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const TABLES = [
+        ["daily_trade_blotter", "Daily Trade Blotter"],
+        ["current_positions", "Current Positions"],
+        ["daily_comparison", "Daily NAV / Benchmark Comparison"],
+        ["paper_state", "Paper State Rows"],
+        ["paper_pnl", "Paper PnL Rows"],
+        ["paper_orders", "Paper Orders"],
+        ["risk_events", "Risk Events"],
+        ["trade_ledger", "Trade Ledger"],
+        ["position_history", "Position History"],
+        ["pnl_attribution", "PnL Attribution"],
+        ["paper_ledger", "Hash-Chained Paper Ledger"],
+        ["decision_traces", "Decision Traces"],
+      ];
+
+      let bundle = {};
+      let activeTable = "daily_comparison";
+
+      document.getElementById("refresh").addEventListener("click", loadData);
+      document.getElementById("tabs").addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-table]");
+        if (!tab) return;
+        activeTable = tab.dataset.table;
+        render();
+      });
+
+      loadData();
+
+      async function loadData() {
+        const response = await fetch(`/phase91-review/data?ts=${Date.now()}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        bundle = await response.json();
+        render();
+      }
+
+      function render() {
+        renderSummary(bundle.summary || {});
+        renderTradeSummary(bundle.trade_summary || {});
+        renderTabs();
+        renderPanel();
+        document.getElementById("raw-benchmark").textContent = JSON.stringify(bundle.benchmark_accounts || {}, null, 2);
+        document.getElementById("raw-random").textContent = JSON.stringify(bundle.random_baseline || {}, null, 2);
+        document.getElementById("raw-attribution").textContent = JSON.stringify(bundle.extended_attribution || {}, null, 2);
+      }
+
+      function renderSummary(summary) {
+        const cards = [
+          ["Proof", summary.proof_status, summary.proof_status === "ALPHA_EVIDENCE_POSITIVE" ? "good" : "bad"],
+          ["Primary", pct(summary.primary_return), tone(summary.primary_return)],
+          ["QQQ", pct(summary.qqq_return), tone(summary.qqq_return)],
+          ["SOXX", pct(summary.soxx_return), tone(summary.soxx_return)],
+          ["Theme EW", pct(summary.theme_return), tone(summary.theme_return)],
+          ["Random P95", pct(summary.random_p95), tone(summary.random_p95)],
+          ["Vs Random P95", summary.primary_vs_random_p95 || "--", summary.primary_vs_random_p95 === "PASS" ? "good" : "bad"],
+          ["Deviation", summary.deviation_verdict || "--", summary.deviation_verdict === "DEVIATION_PASS" ? "good" : "warn"],
+          ["Graduation", summary.graduation_verdict || "--", "warn"],
+          ["Paper Days", summary.paper_days ?? 0, ""],
+          ["Orders", summary.order_rows ?? 0, ""],
+          ["Trades", summary.trade_rows ?? 0, ""],
+          ["Latest Trade Rows", summary.latest_material_trade_count ?? 0, ""],
+          ["Current Positions", summary.current_position_count ?? 0, ""],
+        ];
+        document.getElementById("summary").innerHTML = cards.map(([label, value, className]) => `
+          <article class="card">
+            <span>${escapeHtml(label)}</span>
+            <strong class="${className || ""}">${escapeHtml(String(value ?? "--"))}</strong>
+          </article>
+        `).join("");
+      }
+
+      function renderTradeSummary(summary) {
+        const latest = summary.latest_material_trades || [];
+        const positions = summary.top_current_positions || [];
+        document.getElementById("trade-summary-panel").innerHTML = `
+          <div class="panel-head">
+            <div>
+              <span class="panel-label">What Did The Simulation Trade?</span>
+              <h2>Latest Trades & Current Holdings</h2>
+            </div>
+            <div class="toolbar">
+              <span class="button">Latest Date: ${escapeHtml(summary.latest_date || "--")}</span>
+            </div>
+          </div>
+          <div class="raw-grid">
+            <section>
+              <span class="panel-label">Latest Material Trades / Rebalances</span>
+              ${compactTradeList(latest)}
+            </section>
+            <section>
+              <span class="panel-label">Current Positions</span>
+              ${compactPositionList(positions)}
+            </section>
+            <section>
+              <span class="panel-label">Action Counts</span>
+              <pre>${escapeHtml(JSON.stringify(summary.action_counts || {}, null, 2))}</pre>
+            </section>
+          </div>
+        `;
+      }
+
+      function compactTradeList(rows) {
+        if (!rows.length) return `<p>No material BUY/SELL/REBALANCE rows on the latest date.</p>`;
+        return `<div class="table-wrap" style="max-height: 320px;"><table>
+          <thead><tr><th>Date</th><th>Ticker</th><th>Action</th><th>Old Wt</th><th>New Wt</th><th>Change</th><th>Reason</th></tr></thead>
+          <tbody>${rows.map((row) => `
+            <tr>
+              <td>${escapeHtml(row.date)}</td>
+              <td>${escapeHtml(row.ticker)}</td>
+              <td>${escapeHtml(row.action)}</td>
+              <td>${escapeHtml(pct(row.old_weight))}</td>
+              <td>${escapeHtml(pct(row.new_weight))}</td>
+              <td>${escapeHtml(pct(row.weight_change))}</td>
+              <td>${escapeHtml(row.reason || "")}</td>
+            </tr>
+          `).join("")}</tbody>
+        </table></div>`;
+      }
+
+      function compactPositionList(rows) {
+        if (!rows.length) return `<p>No current position history rows.</p>`;
+        return `<div class="table-wrap" style="max-height: 320px;"><table>
+          <thead><tr><th>Date</th><th>Ticker</th><th>Weight</th><th>Shares</th><th>Market Value</th><th>Risk</th></tr></thead>
+          <tbody>${rows.map((row) => `
+            <tr>
+              <td>${escapeHtml(row.date || "")}</td>
+              <td>${escapeHtml(row.ticker || "")}</td>
+              <td>${escapeHtml(pct(row.weight))}</td>
+              <td>${escapeHtml(row.shares || "")}</td>
+              <td>${escapeHtml(row.market_value || "")}</td>
+              <td>${escapeHtml(row.risk_state || "")}</td>
+            </tr>
+          `).join("")}</tbody>
+        </table></div>`;
+      }
+
+      function renderTabs() {
+        document.getElementById("tabs").innerHTML = TABLES.map(([key, label]) => {
+          const rows = Array.isArray(bundle[key]) ? bundle[key].length : 0;
+          return `<button class="tab ${activeTable === key ? "active" : ""}" data-table="${key}">${escapeHtml(label)} (${rows})</button>`;
+        }).join("");
+      }
+
+      function renderPanel() {
+        const [key, label] = TABLES.find(([table]) => table === activeTable) || TABLES[0];
+        const rows = Array.isArray(bundle[key]) ? bundle[key] : [];
+        document.getElementById("panel").innerHTML = `
+          <div class="panel-head">
+            <div>
+              <span class="panel-label">${escapeHtml(key)}</span>
+              <h2>${escapeHtml(label)}</h2>
+            </div>
+            <div class="toolbar">
+              <input id="filter" placeholder="Filter rows..." />
+              <button class="button" id="download">Download CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="table-wrap"></div>
+        `;
+        const filter = document.getElementById("filter");
+        filter.addEventListener("input", () => renderTable(rows, filter.value));
+        document.getElementById("download").addEventListener("click", () => downloadCsv(key, rows));
+        renderTable(rows, "");
+      }
+
+      function renderTable(rows, filterText) {
+        const normalized = filterText.trim().toLowerCase();
+        const filtered = normalized
+          ? rows.filter((row) => JSON.stringify(row).toLowerCase().includes(normalized))
+          : rows;
+        const columns = columnsFor(filtered);
+        if (!filtered.length || !columns.length) {
+          document.getElementById("table-wrap").innerHTML = `<p style="padding: 14px;">No rows.</p>`;
+          return;
+        }
+        document.getElementById("table-wrap").innerHTML = `
+          <table>
+            <thead><tr>${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${filtered.map((row) => `<tr>${columns.map((column) => `<td>${escapeHtml(formatCell(row[column]))}</td>`).join("")}</tr>`).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      function columnsFor(rows) {
+        const preferred = ["date", "asof_date", "ticker", "action", "shadow_action", "target_weight", "weight", "shares", "market_value", "pnl", "theme", "primary_nav", "qqq_nav", "soxx_nav", "theme_nav", "paper_nav", "paper_daily_return_pct", "target_exposure", "risk_state", "orders_blocked", "blocked", "block_reason", "risk_events", "record_hash"];
+        const keys = [...new Set(rows.flatMap((row) => Object.keys(row || {})))];
+        return [...preferred.filter((key) => keys.includes(key)), ...keys.filter((key) => !preferred.includes(key))];
+      }
+
+      function downloadCsv(name, rows) {
+        const columns = columnsFor(rows);
+        const csv = [
+          columns.join(","),
+          ...rows.map((row) => columns.map((column) => csvCell(formatCell(row[column]))).join(",")),
+        ].join("\n");
+        const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${name}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function formatCell(value) {
+        if (value === null || value === undefined) return "";
+        if (typeof value === "object") return JSON.stringify(value);
+        return String(value);
+      }
+
+      function csvCell(value) {
+        return `"${String(value).replaceAll('"', '""')}"`;
+      }
+
+      function pct(value) {
+        const number = Number(value);
+        return Number.isFinite(number) ? `${(number * 100).toFixed(2)}%` : "--";
+      }
+
+      function tone(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return "";
+        return number >= 0 ? "good" : "bad";
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        })[char]);
+      }
+    </script>
+  </body>
+</html>

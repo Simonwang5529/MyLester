@@ -1,0 +1,3441 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TradingAgents — V3</title>
+    <style>
+      /* TradingAgents design tokens — square, quiet, auditable. radius 0 everywhere. */
+      :root {
+        color-scheme: light;
+        --bg-page: #f5f5f3;
+        --bg-primary: #ffffff;
+        --text-primary: #111111;
+        --text-secondary: #6e6e73;
+        --line-subtle: rgba(0, 0, 0, 0.1);
+        --line-strong: rgba(0, 0, 0, 0.22);
+        --status-buy: #166534;
+        --status-sell: #991b1b;
+        --status-hold: #4b5563;
+        --status-warning: #9a5b13;
+        --status-observation: #315b8a;
+        --fam-revision: #315b8a;
+        --fam-earnings: #9a5b13;
+        --fam-news: #5b4a8a;
+        --hover-row: rgba(0, 0, 0, 0.03);
+        --sans: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+        --mono: "SF Mono", "Roboto Mono", "IBM Plex Mono", ui-monospace, monospace;
+        --page-pad: clamp(20px, 4vw, 72px);
+        --content-max: 1440px;
+        --prose-max: 860px;
+        --ease: cubic-bezier(0.25, 0.9, 0.3, 1);
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --bg-page: #000000;
+        --bg-primary: #0b0b0c;
+        --text-primary: #f2f2f0;
+        --text-secondary: #96969c;
+        --line-subtle: rgba(255, 255, 255, 0.12);
+        --line-strong: rgba(255, 255, 255, 0.28);
+        --status-buy: #4d9e6e;
+        --status-sell: #c25b5b;
+        --status-hold: #9aa3b2;
+        --status-warning: #c08a3e;
+        --status-observation: #7d9fc4;
+        --fam-revision: #7d9fc4;
+        --fam-earnings: #c08a3e;
+        --fam-news: #9d8cc4;
+        --hover-row: rgba(255, 255, 255, 0.05);
+      }
+      * { box-sizing: border-box; }
+      button, input, select, textarea, table { border-radius: 0; }
+      html { background: var(--bg-page); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+      body { margin: 0; min-height: 100vh; color: var(--text-primary); font: 15px/1.6 var(--sans); background: var(--bg-page); }
+      button, input { font: inherit; color: inherit; }
+      button { cursor: pointer; background: none; border: 0; padding: 0; }
+      button:disabled { cursor: progress; opacity: 0.5; }
+      :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+      .wrap { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--page-pad); }
+      section { scroll-margin-top: 76px; }
+
+      .label { font: 600 11px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-secondary); }
+      .mono { font-family: var(--mono); }
+      .tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        font: 600 10.5px var(--sans);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        background: transparent;
+        white-space: nowrap;
+      }
+      .tag.buy { color: var(--status-buy); border-color: var(--status-buy); }
+      .tag.sell { color: var(--status-sell); border-color: var(--status-sell); }
+      .tag.hold { color: var(--status-hold); border-color: var(--status-hold); }
+      .tag.warn { color: var(--status-warning); border-color: var(--status-warning); }
+      .tag.obs { color: var(--status-observation); border-color: var(--status-observation); }
+      .d-BUY { color: var(--status-buy); font-weight: 650; }
+      .d-SELL { color: var(--status-sell); font-weight: 650; }
+      .d-HOLD { color: var(--status-hold); font-weight: 650; }
+      .d-ERR, .d-no_decision { color: var(--text-secondary); }
+      .d-WARN { color: var(--status-warning); font-weight: 650; }
+      /* A pipeline failure is not a mild verdict. UNPARSEABLE means nobody
+         knows what the committee said; it read identically to WATCH. */
+      .d-FAIL { color: var(--status-sell); font-weight: 700; letter-spacing: 0.04em; }
+      /* Not a verdict: a fact about the book. HELD and the entry-zone demands
+         are states, so they take the observation tone rather than good/bad. */
+      .d-OBS { color: var(--status-observation); font-weight: 650; }
+      .kind-sep { color: var(--text-secondary); font-weight: 400; }
+      .transition { font: 650 12.5px var(--mono); letter-spacing: 0.02em; white-space: nowrap; }
+      .entrycond { font: 500 11px var(--mono); margin-top: 4px; line-height: 1.5; }
+      .entrycond .zone { color: var(--text-primary); font-weight: 650; }
+      /* Which prices these numbers are. A stale mark that cannot be told
+         apart from a live one is worse than an obviously old one: the page
+         showed yesterday's close as the mark and every distance and return
+         computed from it was a day out. */
+      .pricesrc { font: 600 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+      .statusline > .pricesrc { flex-basis: 100%; }
+      .pricesrc.live { color: var(--status-buy); }
+      .pricesrc.stale { color: var(--status-warning); }
+      .pricesrc.flat { color: var(--text-secondary); }
+      /* Its own line: inline it ran into the sentence after it, rendering
+         as "NO MARKSFlat. No open paper positions". */
+      .pricesrc { display: block; margin-bottom: 6px; }
+
+      /* ── Top navigation ─────────────────────────────── */
+      .nav {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+        background: color-mix(in srgb, var(--bg-page) 88%, transparent);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid transparent;
+        transition: border-color 200ms var(--ease);
+      }
+      .nav.scrolled { border-bottom-color: var(--line-subtle); }
+      .nav-in { display: flex; align-items: center; gap: 26px; height: 58px; }
+      .brand { font: 600 13px var(--sans); letter-spacing: 0.22em; }
+      .nav-links { display: flex; gap: 20px; }
+      .nav-links a {
+        font: 500 13px var(--sans);
+        color: var(--text-secondary);
+        text-decoration: none;
+        padding: 4px 0;
+        border-bottom: 1px solid transparent;
+      }
+      .nav-links a:hover { color: var(--text-primary); border-bottom-color: var(--line-strong); }
+      .nav-links a.on { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+      .sec[hidden], .hero[hidden] { display: none; }
+      .nav .spacer { flex: 1; }
+      .nav .meta { font: 500 12px var(--mono); color: var(--text-secondary); }
+      #theme-toggle { font: 500 12px var(--sans); color: var(--text-secondary); border-bottom: 1px solid transparent; }
+      #theme-toggle:hover { color: var(--text-primary); border-bottom-color: var(--line-strong); }
+      /* Sync control: per-lane last-compute clocks + one square button. */
+      #sync-times { display: flex; flex-direction: column; gap: 1px; text-align: right; }
+      #sync-times .st { font: 500 10px var(--mono); color: var(--text-secondary); letter-spacing: 0.02em; }
+      #sync-times .st b { font-weight: 600; }
+      #sync-times .st.swing b { color: #8a5b13; }
+      #sync-times .st.long b { color: #315b8a; }
+      html[data-theme="dark"] #sync-times .st.swing b { color: #c99a4b; }
+      html[data-theme="dark"] #sync-times .st.long b { color: #7d9fc4; }
+      #sync-times .st.running b { color: var(--text-primary); }
+      #sync-btn {
+        font: 600 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+        padding: 4px 10px; border: 1px solid var(--line-strong); color: var(--text-secondary);
+        background: transparent;
+      }
+      #sync-btn:hover:not(:disabled) { color: var(--text-primary); border-color: var(--text-primary); }
+      #sync-btn:disabled { opacity: 0.55; cursor: default; }
+      #run-banner { display: none; }
+      /* The nav is fixed; a strip in normal flow sat exactly underneath it,
+         invisible — which is how the first version of this banner shipped
+         hidden. Fixed just below the nav's 58px, one z-index under it. */
+      #run-banner.on {
+        display: block; position: fixed; top: 58px; left: 0; right: 0; z-index: 39;
+        margin: 0; padding: 9px 40px;
+        font: 600 11px var(--mono); letter-spacing: 0.08em;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--line-strong);
+        background: color-mix(in srgb, var(--bg-page) 92%, transparent);
+        backdrop-filter: blur(14px);
+      }
+      #run-banner .pulse { display: inline-block; width: 7px; height: 7px;
+        margin-right: 8px; background: var(--text-primary);
+        animation: runpulse 1.2s ease-in-out infinite; }
+      @keyframes runpulse { 0%,100% { opacity: 0.25; } 50% { opacity: 1; } }
+      /* Zone watch: monitoring reads amber (the swing accent), a hit reads
+         as the primary text so it is impossible to miss on the card. */
+      .side .zone-watch { color: #8a5b13; font-weight: 600; }
+      html[data-theme="dark"] .side .zone-watch { color: #c99a4b; }
+      .side .zone-watch.hit { color: var(--text-primary); }
+      /* The nav is full: below desktop width the clocks yield first, then the
+         date (already handled below); the button itself always stays. */
+      @media (max-width: 1180px) { #sync-times { display: none; } }
+      @media (max-width: 1500px) { .nav-in { gap: 14px; } .nav-links { gap: 14px; } }
+      /* The sync clocks carry the date; the standalone date chip yields first. */
+      @media (max-width: 1360px) { #nav-date { display: none; } }
+
+      /* ── Lane theme ────────────────────────────────────
+         One template, two identities. The swing desk reads amber (the event /
+         earnings signal colour); the long book reads cold blue. Base stays
+         monochrome — the accent is the only voice that changes. */
+      :root { --lane-accent: #315b8a; }
+      body[data-lane="swing"] { --lane-accent: #8a5b13; }
+      html[data-theme="dark"] body { --lane-accent: #7d9fc4; }
+      html[data-theme="dark"] body[data-lane="swing"] { --lane-accent: #d99a4e; }
+      .nav-links a.on { border-bottom-color: var(--lane-accent); }
+      .hero-count .big { color: var(--lane-accent); }
+      #overview-verdicts { margin: -34px 0 56px; }
+      #overview-verdicts .ov-title {
+        font: 600 11px var(--mono); letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--text-secondary); margin: 0 0 10px;
+      }
+      #overview-verdicts .ov-grid { display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid var(--line-subtle); }
+      #overview-verdicts .ov-item {
+        display: flex; align-items: baseline; gap: 8px; cursor: pointer;
+        padding: 10px 18px 10px 0; margin-right: 18px; border-bottom: 1px solid transparent;
+      }
+      #overview-verdicts .ov-item:hover { border-bottom-color: var(--line-strong); }
+      #overview-verdicts .tk { font: 600 13px var(--mono); color: var(--text-primary); }
+      #overview-verdicts .fam { font: 500 11px var(--mono); color: var(--text-secondary); }
+      /* The state sits on the driver's line, so it matches the driver's size and
+         takes its colour from the tone class rather than from this rule. */
+      #overview-verdicts .ov-item > span[class^="d-"] { font: 600 11px var(--mono); }
+      #overview-verdicts .ov-item .kind-sep { font: 500 11px var(--mono); }
+      #overview-verdicts .verdict { font: 700 11px var(--mono); letter-spacing: 0.08em; }
+      #overview-verdicts .verdict.BUY { color: var(--status-buy); }
+      #overview-verdicts .verdict.SELL { color: var(--status-sell); }
+      #overview-verdicts .verdict.HOLD { color: var(--status-hold); }
+      #overview-verdicts .verdict.pending { color: var(--text-secondary); font-weight: 500; }
+      #overview-verdicts .ov-item.rejected .verdict { text-decoration: line-through; }
+      #track-row { display: flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--text-secondary); margin: 10px 0; }
+      body:not([data-lane="swing"]) #track-row { display: none; }
+      #overview-verdicts .ov-flag {
+        font: 700 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+        color: var(--status-sell);
+      }
+      #overview-verdicts .ov-queue { border-top: 1px solid var(--line-subtle); margin-top: 12px; }
+      #overview-verdicts .ov-queue summary {
+        list-style: none; cursor: pointer; user-select: none; padding: 10px 0;
+        font: 600 11px var(--mono); letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--text-secondary); display: flex; align-items: center; gap: 8px;
+      }
+      #overview-verdicts .ov-queue summary::-webkit-details-marker { display: none; }
+      #overview-verdicts .ov-queue summary::before { content: "+"; font: 500 15px var(--mono); }
+      #overview-verdicts .ov-queue[open] summary::before { content: "\2212"; }
+      #overview-verdicts .ov-queue summary:hover { color: var(--text-primary); }
+      #overview-verdicts .ov-queue .ov-item.queued { cursor: default; }
+      #overview-verdicts .ov-queue .ov-item.queued:hover { border-bottom-color: transparent; }
+      #overview-verdicts .ov-queue .rank { font: 500 11px var(--mono); color: var(--text-secondary); width: 20px; }
+      #overview-verdicts .ov-queue .verdict.picked { color: var(--text-primary); }
+      #overview-verdicts .ov-queue .verdict.queued { color: var(--text-secondary); font-weight: 500; }
+      .brand-lane {
+        font: 700 11px var(--mono); letter-spacing: 0.22em;
+        color: var(--lane-accent); margin-left: 10px;
+        border-left: 1px solid var(--line-strong); padding-left: 10px;
+      }
+
+      /* Apple-style segmented lane switch, frosted glass. The one control on
+         this page that keeps Apple's radii — it is quoting the platform. */
+      #lane-switch {
+        /* Equal columns: the thumb is 50% wide, so unequal text-sized
+           segments ("Swing" vs "Long-Term") left it visibly off-center. */
+        position: relative; display: inline-grid;
+        grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center;
+        padding: 2px; border-radius: 8px;
+        background: rgba(120, 120, 128, 0.16);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
+        border: 0.5px solid var(--line-subtle);
+      }
+      html[data-theme="dark"] #lane-switch { background: rgba(118, 118, 128, 0.24); }
+      #lane-switch .seg {
+        position: relative; z-index: 1; border: 0; background: transparent;
+        font: 500 12px var(--sans); line-height: 1.3; letter-spacing: 0.01em;
+        white-space: nowrap;
+        color: var(--text-secondary); padding: 4px 14px; cursor: pointer;
+        transition: color 0.2s var(--ease);
+      }
+      #lane-switch .seg.on { color: var(--text-primary); font-weight: 600; }
+      #lane-thumb {
+        position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
+        border-radius: 6px; background: rgba(255, 255, 255, 0.78);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.06);
+        transition: transform 0.25s var(--ease);
+      }
+      html[data-theme="dark"] #lane-thumb {
+        background: rgba(99, 99, 105, 0.72);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      }
+      #lane-switch[data-lane="long"] #lane-thumb { transform: translateX(100%); }
+
+      /* ── Hero: the market star map opens the page ───── */
+      .hero { padding: 82px 0 0; position: relative; }
+      .statusline {
+        display: flex; flex-wrap: wrap;
+        margin: 26px 0 56px;
+        border-top: 1px solid var(--line-strong);
+      }
+      .statusline .item {
+        padding: 14px 28px 14px 0;
+        margin-right: 28px;
+        border-right: 1px solid var(--line-subtle);
+      }
+      .statusline .item:last-child { border-right: 0; }
+      .statusline .v { display: block; margin-top: 3px; font: 500 14px var(--mono); }
+      #field-box { margin-top: 0; position: relative; }
+      #field { display: block; width: 100%; height: clamp(340px, 58vh, 600px); }
+      #field-tip {
+        position: absolute; display: none;
+        padding: 2px 7px;
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        background: var(--bg-primary);
+        font: 600 11px var(--mono);
+        pointer-events: none;
+      }
+      .hero-count { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding: 22px 0 6px; }
+      .hero-count .big { font: 500 clamp(30px, 3.4vw, 46px)/1 var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .hero-count .rest { font-size: 15px; color: var(--text-secondary); }
+
+      /* ── Section scaffolding ─────────────────────────── */
+      .sec { padding: 78px 0 30px; }
+      .sec > .wrap > h2 {
+        margin: 0 0 10px;
+        font-size: clamp(28px, 3.4vw, 46px);
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+        text-wrap: balance;
+      }
+      .sec .lede { margin: 0 0 34px; max-width: 60ch; color: var(--text-secondary); font-size: 15.5px; }
+      .rule { border: 0; border-top: 1px solid var(--line-subtle); margin: 0; }
+
+      /* ── Ask the committee ───────────────────────────── */
+      .ask-row { display: flex; align-items: stretch; gap: 0; border-bottom: 1px solid var(--line-strong); max-width: 720px; }
+      #ticker {
+        flex: 1; min-width: 0;
+        padding: 14px 2px;
+        border: 0; background: transparent;
+        font: 600 17px var(--mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      #ticker::placeholder { color: var(--text-secondary); font: 400 15px var(--sans); text-transform: none; letter-spacing: 0; }
+      #ticker:focus { outline: none; }
+      #go {
+        padding: 0 30px;
+        background: var(--text-primary);
+        color: var(--bg-page);
+        font: 600 13px var(--sans);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transition: opacity 150ms var(--ease);
+      }
+      #go:hover:not(:disabled) { opacity: 0.85; }
+      .ask-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--text-secondary); }
+      #ask-status { min-height: 24px; margin-top: 10px; font: 500 13px var(--mono); color: var(--text-secondary); }
+      #ask-status.error { color: var(--status-sell); }
+      #ask-status .bar {
+        display: inline-block; width: 150px; height: 2px; margin-right: 12px; vertical-align: 3px;
+        background:
+          linear-gradient(90deg, transparent, var(--text-primary), transparent) 0 0 / 40% 100% no-repeat,
+          var(--line-subtle);
+        animation: scan 1.4s var(--ease) infinite alternate;
+      }
+      @keyframes scan { to { background-position: 100% 0, 0 0; } }
+
+      /* ── Decision hero + transcript ──────────────────── */
+      #result { display: none; padding-top: 34px; }
+      @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+      .decision-hero { animation: rise 320ms var(--ease); }
+      .decision-word {
+        font-size: clamp(56px, 7vw, 96px);
+        font-weight: 550;
+        letter-spacing: -0.03em;
+        line-height: 1;
+      }
+      .decision-word.BUY { color: var(--status-buy); }
+      .decision-word.SELL { color: var(--status-sell); }
+      .decision-word.HOLD { color: var(--status-hold); }
+      .decision-word.no_decision { color: var(--text-secondary); }
+      .decision-underline { width: 84px; height: 2px; margin: 14px 0 12px; background: var(--line-strong); }
+      .decision-hero.BUY .decision-underline { background: var(--status-buy); }
+      .decision-hero.SELL .decision-underline { background: var(--status-sell); }
+      #result-meta { font: 500 12.5px var(--mono); color: var(--text-secondary); }
+      .decision-tags { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+      #progression { display: flex; flex-wrap: wrap; align-items: center; margin: 30px 0 0; border-top: 1px solid var(--line-subtle); }
+      #progression button {
+        padding: 12px 0; margin-right: 30px;
+        font: 600 12px var(--sans);
+        letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--text-secondary);
+        border-top: 2px solid transparent;
+        margin-top: -1px;
+      }
+      #progression button.on { color: var(--text-primary); border-top-color: var(--text-primary); }
+      #progression button:disabled { opacity: 0.35; cursor: default; }
+      .transcript details { border-top: 1px solid var(--line-subtle); }
+      .transcript details:last-of-type { border-bottom: 1px solid var(--line-subtle); }
+      .transcript summary {
+        display: flex; align-items: center; gap: 12px;
+        padding: 13px 2px;
+        font: 600 13.5px var(--sans);
+        cursor: pointer; user-select: none; list-style: none;
+        color: var(--text-secondary);
+        transition: color 140ms var(--ease);
+      }
+      .transcript summary::-webkit-details-marker { display: none; }
+      .transcript summary::before { content: "+"; font: 500 15px var(--mono); color: var(--text-secondary); }
+      .transcript details[open] > summary { color: var(--text-primary); }
+      .transcript details[open] > summary::before { content: "−"; }
+      .transcript summary:hover { color: var(--text-primary); }
+      @keyframes fadein { from { opacity: 0; } }
+      .transcript details[open] .body { animation: fadein 220ms var(--ease); }
+      .transcript .body { padding: 4px 2px 24px; max-width: var(--prose-max); }
+      .transcript .body h4 { margin: 16px 0 4px; font: 600 11px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+      .transcript .body pre { margin: 0 0 10px; white-space: pre-wrap; word-break: break-word; font: 15px/1.72 var(--sans); }
+      /* Committee report text is markdown (##, **, - lists) rendered by mdToHtml,
+         not raw <pre>; these rules are scoped to .md so they never touch the
+         plain "Bull case" / "Rounds" sub-labels above, which stay uppercase h4. */
+      .transcript .body .md { font: 15px/1.72 var(--sans); }
+      .transcript .body .md h3 { margin: 18px 0 6px; font: 600 16px/1.4 var(--sans); color: var(--text-primary); }
+      .transcript .body .md h4 { margin: 14px 0 4px; font: 600 13px/1.4 var(--sans); text-transform: none; letter-spacing: normal; color: var(--text-primary); }
+      .transcript .body .md p { margin: 0 0 10px; }
+      .transcript .body .md ul { margin: 0 0 10px; padding-left: 20px; }
+      .transcript .body .md li { margin: 0 0 4px; }
+      .transcript .body .md strong { font-weight: 600; color: var(--text-primary); }
+      .transcript .body .md code { font: 13px var(--mono); background: var(--line-subtle); padding: 1px 4px; }
+
+      /* ── Today's events (editorial rows) ─────────────── */
+      .event-row {
+        display: grid;
+        grid-template-columns: 200px 1fr 260px;
+        gap: 28px;
+        padding: 26px 0;
+        border-top: 1px solid var(--line-subtle);
+        cursor: pointer;
+        transition: background 150ms var(--ease);
+        position: relative;
+      }
+      .event-row:last-of-type { border-bottom: 1px solid var(--line-subtle); }
+      .event-row:hover { background: var(--hover-row); }
+      .event-row .idx { font: 500 12px var(--mono); color: var(--text-secondary); }
+      .event-row .tk { font: 600 22px var(--mono); letter-spacing: 0.02em; margin: 2px 0 6px; }
+      .event-row .fam { font: 600 11px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; }
+      .fam.revision_shock { color: var(--fam-revision); }
+      .fam.earnings_event { color: var(--fam-earnings); }
+      .fam.news_shock { color: var(--fam-news); }
+      .event-row .desc { font-size: 15.5px; line-height: 1.65; max-width: 64ch; align-self: center;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+      .event-row .side { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+      .intensity { width: 100%; max-width: 220px; }
+      .intensity .track { height: 2px; background: var(--line-subtle); }
+      .intensity .fill { height: 2px; background: var(--text-primary); width: 100%; transform: scaleX(0); transform-origin: 0 50%; transition: transform 700ms var(--ease); }
+      .event-row .open-cue { position: absolute; right: 0; bottom: 26px; font: 500 12.5px var(--sans); color: var(--text-secondary); opacity: 0; transition: opacity 150ms var(--ease); }
+      .event-row:hover .open-cue { opacity: 1; }
+
+      /* ── Funnel ──────────────────────────────────────── */
+      .funnel { display: flex; align-items: stretch; flex-wrap: wrap; border-top: 1px solid var(--line-strong); }
+      .funnel .step { flex: 1 1 150px; padding: 26px 26px 26px 0; margin-right: 26px; border-right: 1px solid var(--line-subtle); }
+      .funnel .step:last-child { border-right: 0; margin-right: 0; }
+      .funnel .n { font: 500 clamp(34px, 3.6vw, 56px)/1 var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+      .funnel .d { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+
+      /* ── Trigger families ────────────────────────────── */
+      .families { display: grid; grid-template-columns: 1fr 1fr 1fr; border-top: 1px solid var(--line-strong); }
+      .family { padding: 30px 30px 30px 0; border-right: 1px solid var(--line-subtle); margin-right: 30px; }
+      .family:last-child { border-right: 0; margin-right: 0; }
+      .family svg { display: block; height: 26px; margin-bottom: 14px; }
+      .family h3 { margin: 0 0 8px; font: 500 19px var(--sans); letter-spacing: -0.01em; }
+      .family p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); }
+      .family .stats { display: grid; gap: 6px; font: 500 13px var(--mono); }
+      .family .stats span { color: var(--text-secondary); font: 600 10.5px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; margin-right: 8px; }
+
+      /* ── History chips ───────────────────────────────── */
+      #history-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .hchip {
+        display: inline-flex; align-items: center; gap: 10px;
+        padding: 8px 14px;
+        border: 1px solid var(--line-subtle);
+        background: var(--bg-primary);
+        font: 600 12.5px var(--mono);
+        transition: border-color 140ms var(--ease);
+      }
+      .hchip:hover { border-color: var(--line-strong); }
+      .hchip .date { color: var(--text-secondary); font-weight: 400; }
+
+      /* ── Positions / trade review ────────────────────── */
+      .empty { font-size: 13.5px; color: var(--text-secondary); }
+      .loadwait { font: 500 12.5px var(--mono); color: var(--text-secondary); }
+      .chartbox { margin-top: 30px; }
+      .chartbox .cap { display: flex; gap: 20px; font-size: 12px; color: var(--text-secondary); padding-bottom: 10px; }
+      .chartbox .cap .sw { display: inline-block; width: 16px; height: 2px; vertical-align: 4px; margin-right: 7px; }
+      svg text { font: 10px var(--mono); fill: var(--text-secondary); }
+      .chart-line { fill: none; stroke: var(--text-primary); stroke-width: 1.6; }
+      .chart-line.draw { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: draw 900ms var(--ease) forwards; }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      .chart-dot { fill: var(--text-primary); }
+      .trip { border-top: 1px solid var(--line-subtle); }
+      .trip:last-of-type { border-bottom: 1px solid var(--line-subtle); }
+      .trip-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 2px; cursor: pointer; user-select: none; transition: background 140ms var(--ease); }
+      .trip-head:hover { background: var(--hover-row); }
+      .trip-head .tk { font: 650 15px var(--mono); }
+      .trip-head .dates { font: 400 12.5px var(--mono); color: var(--text-secondary); }
+      .trip-head .spacer { flex: 1; }
+      .pnl { font: 650 14px var(--mono); font-variant-numeric: tabular-nums; }
+      /* One sentiment scale for every number on both lanes. `flat` exists so
+         exactly zero is not rendered as a gain: a position at breakeven and a
+         position up 4% are different facts, and colouring both green hides the
+         one that has not moved. `void` is "no value", which is not neutral —
+         it means nobody measured. */
+      .pnl.pos, .num.pos, .v.pos { color: var(--status-buy); }
+      .pnl.neg, .num.neg, .v.neg { color: var(--status-sell); }
+      .pnl.flat, .num.flat, .v.flat { color: var(--status-hold); }
+      .pnl.void, .num.void, .v.void { color: var(--text-secondary); }
+      .trip-body { display: none; padding: 6px 2px 22px; }
+      .trip.open .trip-body { display: block; animation: fadein 220ms var(--ease); }
+      .trip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin: 14px 0; max-width: 980px; }
+      .fact .k { font: 600 10px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); }
+      .fact .v { font: 600 13.5px var(--mono); font-variant-numeric: tabular-nums; }
+      .capturebar { margin: 6px 0 16px; max-width: 420px; }
+      .capturebar .lbl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-secondary); margin-bottom: 5px; }
+      .capturebar .track { height: 2px; background: var(--line-subtle); }
+      .capturebar .fill { height: 2px; background: var(--text-primary); }
+      .exit-reason { margin: 12px 0; padding: 12px 16px; border-left: 1px solid var(--line-strong); font-size: 14px; line-height: 1.65; max-width: 72ch; }
+      .linkbtn { padding: 8px 16px; border: 1px solid var(--line-strong); font: 600 12px var(--sans); letter-spacing: 0.03em; transition: background 140ms var(--ease); }
+      .linkbtn:hover { background: var(--hover-row); }
+      .drawer { margin-top: 12px; }
+
+      /* ── Tables ──────────────────────────────────────── */
+      .tablewrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font: 13px var(--mono); }
+      /* Sticky resolves against .tablewrap's scrollport, not the page, so the
+         58px written for the fixed nav pushed the header down onto the first
+         data row and hid it. Inside the wrapper the offset is 0. */
+      thead th { position: sticky; top: 0; background: var(--bg-page); }
+      th {
+        text-align: left; padding: 10px 14px 8px 2px;
+        font: 600 10.5px var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+        color: var(--text-secondary);
+        border-bottom: 1px solid var(--line-strong);
+        white-space: nowrap;
+      }
+      td { padding: 9px 14px 9px 2px; border-bottom: 1px solid var(--line-subtle); white-space: nowrap; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      tr.rowbtn { cursor: pointer; transition: background 130ms var(--ease); }
+      tr.rowbtn:hover td { background: var(--hover-row); }
+      tr.expand-row > td { padding: 8px 2px 20px 18px; white-space: normal; }
+      .loadmore { margin-top: 16px; padding: 9px 22px; border: 1px solid var(--line-strong); font: 600 12px var(--sans); letter-spacing: 0.05em; transition: background 140ms var(--ease); }
+      .loadmore:hover { background: var(--hover-row); }
+
+      /* ── Observation / evaluation strip ──────────────── */
+      .obs-strip { border-top: 1px solid var(--line-strong); padding: 34px 0 6px; max-width: var(--prose-max); }
+      .obs-strip .line { font-size: 17px; margin: 0 0 8px; }
+      .obs-strip .note { font-size: 13.5px; color: var(--text-secondary); }
+      .gate-row { display: flex; gap: 60px; flex-wrap: wrap; margin-top: 26px; }
+      .gate h4 { margin: 0 0 8px; font: 600 12px var(--sans); letter-spacing: 0.1em; text-transform: uppercase; }
+      .gate div { font: 500 13px var(--mono); color: var(--text-secondary); }
+
+      /* ── System footer ───────────────────────────────── */
+      .syslog { font: 500 12.5px var(--mono); border-top: 1px solid var(--line-strong); }
+      .syslog .row { display: flex; gap: 18px; padding: 8px 0; border-bottom: 1px solid var(--line-subtle); flex-wrap: wrap; }
+      .syslog .t { color: var(--text-secondary); min-width: 170px; }
+      .syslog .c { min-width: 150px; }
+      .syslog .ok::before, .syslog .warnrow::before {
+        content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px;
+      }
+      .syslog .ok::before { background: var(--status-buy); }
+      .syslog .warnrow::before { background: var(--status-warning); }
+      footer { padding: 40px 0 60px; font-size: 12.5px; color: var(--text-secondary); }
+
+      /* ── Detail side panel ───────────────────────────── */
+      #panel {
+        position: fixed; top: 0; right: 0; bottom: 0; z-index: 60;
+        width: min(46vw, 720px);
+        background: var(--bg-primary);
+        border-left: 1px solid var(--line-strong);
+        transform: translateX(102%);
+        transition: transform 280ms var(--ease);
+        display: flex; flex-direction: column;
+      }
+      #panel.open { transform: translateX(0); }
+      #panel .p-head { display: flex; align-items: baseline; gap: 14px; padding: 20px 28px 14px; border-bottom: 1px solid var(--line-subtle); }
+      #panel .p-head .tk { font: 650 20px var(--mono); }
+      #panel .p-head .spacer { flex: 1; }
+      #panel-close { font: 500 22px var(--sans); color: var(--text-secondary); line-height: 1; }
+      #panel-close:hover { color: var(--text-primary); }
+      #panel .p-body { overflow-y: auto; padding: 8px 28px 40px; }
+      #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+      /* .nav is deliberately absent: it sets its own position:fixed and
+         z-index:40 above, and listing it here overrode both, so the nav
+         scrolled away with the page. Harmless while everything lived on one
+         scroll; not harmless once the nav is the only way to change view. */
+      .hero, main, footer { position: relative; z-index: 1; }
+      #panel-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: opacity 280ms var(--ease); }
+      #panel-backdrop.open { opacity: 1; pointer-events: auto; }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; transition: none !important; }
+        html { scroll-behavior: auto; }
+        .chart-line.draw { stroke-dasharray: none; stroke-dashoffset: 0; }
+      }
+      @media (max-width: 900px) {
+        .families { grid-template-columns: 1fr; }
+        .family { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--line-subtle); }
+        .event-row { grid-template-columns: 1fr; gap: 10px; }
+        .event-row .open-cue { display: none; }
+        #panel { width: 100vw; }
+        .nav-links { display: none; }
+        /* the lane switch is the page's primary control: on narrow screens the
+           date yields, the switch stays */
+        #nav-date { display: none; }
+        #sync-times { display: none; }
+      }
+      @media (max-width: 560px) {
+        #field { height: 300px; }
+        .ask-row { flex-wrap: wrap; border-bottom: 0; }
+        #ticker { border-bottom: 1px solid var(--line-strong); flex: 1 0 100%; }
+        #go { flex: 1 0 100%; padding: 13px 0; margin-top: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <nav class="nav" id="nav">
+      <div class="wrap nav-in">
+        <span class="brand">TRADINGAGENTS</span>
+        <span class="brand-lane" id="brand-lane">SWING</span>
+        <div class="nav-links">
+          <a href="#/overview">Overview</a>
+          <a href="#/events">Events</a>
+          <a href="#/committee">Committee</a>
+          <a href="#/long-horizon">Long horizon</a>
+          <a href="#/positions">Positions</a>
+          <a href="#/lane">Decisions</a>
+          <a href="#/system">System</a>
+        </div>
+        <span class="spacer"></span>
+        <span class="meta" id="nav-date"></span>
+        <span id="sync-times" aria-label="last lane computations"></span>
+        <button id="sync-btn" type="button" title="Run both lanes once">Sync</button>
+        <div id="lane-switch" role="tablist" aria-label="lane">
+          <span id="lane-thumb" aria-hidden="true"></span>
+          <button class="seg" type="button" role="tab" data-lane="swing">Swing</button>
+          <button class="seg" type="button" role="tab" data-lane="long">Long-Term</button>
+        </div>
+        <button id="theme-toggle" type="button" aria-label="toggle theme">Dark</button>
+      </div>
+    </nav>
+
+    <!-- The nav sync clock is 10px in a corner and hidden under 1180px: a
+         committee run in progress was effectively invisible, and the page
+         read as "yesterday's decisions, nothing happening". This strip is the
+         same fact at reading size. -->
+    <div id="run-banner" role="status"></div>
+
+    <header class="hero" id="overview">
+      <div class="wrap">
+        <div id="field-box">
+          <canvas id="field" aria-label="market universe star map"></canvas>
+          <span id="field-tip"></span>
+        </div>
+        <div class="hero-count" id="hero-count"></div>
+        <div class="statusline" id="sys-status-line" aria-label="system status"></div>
+        <div id="overview-verdicts" aria-label="committee verdicts"></div>
+      </div>
+      <hr class="rule" />
+    </header>
+
+    <main>
+      <section class="sec" id="committee">
+        <div class="wrap">
+          <h2>Ask the committee.</h2>
+          <p class="lede" id="committee-lede">A full multi-agent analysis for any US ticker. Same-day results are cached; a fresh run takes a few minutes.</p>
+          <form id="ask-form">
+            <div class="ask-row">
+              <input id="ticker" placeholder="Ticker — e.g. NVDA" maxlength="10" autocomplete="off" spellcheck="false" aria-label="ticker" />
+              <button id="go" type="submit">Analyze</button>
+            </div>
+            <label id="track-row">
+              <input type="checkbox" id="track-toggle" />
+              Track this pick: open/exit checked once daily in a separate,
+              cap-free shadow book (not the real lane or the real book)
+            </label>
+            <p class="ask-hint">Enter to submit. Ad-hoc analyses are isolated from daily-lane evidence.</p>
+            <div id="ask-status" role="status"></div>
+          </form>
+
+          <div id="result" aria-live="polite">
+            <div class="decision-hero" id="decision-hero">
+              <div class="decision-word" id="badge">—</div>
+              <div class="decision-underline"></div>
+              <div id="result-meta"></div>
+              <div class="decision-tags" id="decision-tags"></div>
+            </div>
+            <div id="progression"></div>
+            <div id="thinking" class="transcript"></div>
+          </div>
+
+          <div style="margin-top:44px">
+            <span class="label">Recent analyses</span>
+            <div id="history-row" style="margin-top:12px">
+              <span class="empty">Nothing asked yet. The committee returns BUY / HOLD / SELL with its full reasoning.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="events">
+        <div class="wrap">
+          <h2>Today, the market changed here.</h2>
+          <p class="lede" id="events-lede">Events selected by the AV event selector, in seat order. Every seat is auditable: trigger, lineage, and committee state.</p>
+          <div id="events-body"><div class="loadwait">reading selector artifact…</div></div>
+        </div>
+      </section>
+
+      <section class="sec" id="funnel-sec">
+        <div class="wrap">
+          <h2>From the market to a handful of decisions.</h2>
+          <p class="lede">The selector narrows the liquid US universe to the few events worth a committee seat. Nothing is discarded silently — every exclusion keeps its reason.</p>
+          <div class="funnel" id="funnel"></div>
+        </div>
+      </section>
+
+      <section class="sec" id="families-sec">
+        <div class="wrap">
+          <h2>Three ways information enters the system.</h2>
+          <div class="families" id="families"></div>
+        </div>
+      </section>
+
+      <section class="sec" id="long-horizon">
+        <div class="wrap">
+          <h2 id="lh-title">A company changes before its price does.</h2>
+          <p class="lede" id="lh-lede">Fundamental inflection, persistent revisions, quality and valuation
+            gates — evaluated over 63 and 126 trading days. Point-in-time throughout.</p>
+          <div id="lh-body"><div class="loadwait">loading long-horizon lane…</div></div>
+        </div>
+      </section>
+
+      <section class="sec" id="positions">
+        <div class="wrap">
+          <h2>Paper book.</h2>
+          <p class="lede">$10k notional, simulated fills, observation-grade evidence. Not an account.</p>
+          <div id="positions-body"><div class="loadwait">loading positions…</div></div>
+          <div id="review-body"><div class="loadwait">loading trade review…</div></div>
+        </div>
+      </section>
+
+      <section class="sec" id="lane">
+        <div class="wrap">
+          <h2>Every conclusion has a history.</h2>
+          <p class="lede" id="lane-note">Daily-lane decisions, observation-only. Click a row for the committee transcript.</p>
+          <div id="lane-body"><div class="loadwait">loading decision log…</div></div>
+        </div>
+      </section>
+
+      <section class="sec" id="evaluation">
+        <div class="wrap">
+          <div class="obs-strip">
+            <p class="line">Execution is blocked during the observation window.</p>
+            <p class="line">Operationally valid does not mean predictively valid.</p>
+            <p class="note">Gate A (operations) and Gate B (predictive value vs pre-registered mechanical baselines) are
+              evaluated separately. Neither gate has been passed yet; forward labels are still maturing.</p>
+            <div class="gate-row">
+              <div class="gate"><h4>Gate A · Operational</h4><div id="gate-a">awaiting run history</div></div>
+              <div class="gate"><h4>Gate B · Predictive</h4><div id="gate-b">insufficient event clusters</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="system">
+        <div class="wrap">
+          <h2 style="font-size:clamp(22px,2.4vw,30px)">System.</h2>
+          <div class="syslog" id="syslog"></div>
+          <footer>
+            Observation-only. Decision support, not trade instructions. Every decision retains its source, timestamp, and falsifier.
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <div id="panel-backdrop"></div>
+    <aside id="panel" aria-label="event detail">
+      <div class="p-head">
+        <span class="tk" id="panel-ticker"></span>
+        <span class="meta mono" id="panel-meta" style="color:var(--text-secondary);font-size:12px"></span>
+        <span class="spacer"></span>
+        <button id="panel-close" type="button" aria-label="close panel">×</button>
+      </div>
+      <div class="p-body" id="panel-body"></div>
+    </aside>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const API = "/investment/v3-tradingagents";
+      const API_LH = "/investment/long-horizon";
+      const SECTIONS = [
+        // native committee report keys (long lane / adhoc)
+        ["fundamentals_report", "Fundamentals"],
+        ["market_report", "Market"],
+        ["sentiment_report", "Sentiment"],
+        ["news_report", "News"],
+        // swing committee report keys (vendored tradingagents_swing); absent
+        // keys are skipped, so both transcript shapes render through one list
+        ["technical_report", "Swing technical"],
+        ["catalyst_report", "Catalyst"],
+        ["positioning_report", "Positioning"],
+        ["news_catalyst_report", "News catalyst"],
+        ["investment_debate_state", "Bull · Bear"],
+        ["trader_investment_plan", "Trader"],
+        ["risk_debate_state", "Risk"],
+        ["final_trade_decision", "Final decision"],
+        ["safety_gate_result", "Safety gate"],
+      ];
+      const SUB_LABELS = {
+        bull_history: "Bull case", bear_history: "Bear case", history: "Full exchange",
+        judge_decision: "Judge verdict", current_response: "Latest statement",
+        risky_history: "Aggressive seat", safe_history: "Conservative seat", neutral_history: "Neutral seat",
+        latest_speaker: "Last speaker", current_risky_response: "Aggressive (latest)",
+        current_safe_response: "Conservative (latest)", current_neutral_response: "Neutral (latest)",
+        count: "Rounds",
+      };
+      const FAMILY_LABEL = { revision_shock: "Revision", earnings_event: "Earnings", news_shock: "News" };
+      /* The long-horizon lane has exactly three inflection drivers, so they
+         reuse the event families' glyphs and colours rather than inventing a
+         second visual language for the same idea. */
+      const DRIVER_FAMILY = {
+        revenue_growth_acceleration: "revision_shock",
+        operating_margin_delta: "earnings_event",
+        fcf_margin_delta: "news_shock",
+      };
+      const DRIVER_LABEL = {
+        revenue_growth_acceleration: "Growth",
+        operating_margin_delta: "Margin",
+        fcf_margin_delta: "Cash flow",
+      };
+
+      /* Reshape the long-horizon lane into the artifact the hero already
+         renders. The star map, the count and the status line then work
+         unchanged — one data source swapped, no second renderer. */
+      function longHorizonAsSelector(data) {
+        if (!data || !data.available) return { available: false };
+        const s = data.summary || {};
+        const actionable = new Set(["INITIATE", "ADD", "HOLD", "TRIM_VALUATION",
+                                    "TRIM_THESIS", "EXIT_INVALIDATED"]);
+        const rows = (data.decisions || []).map((d) => ({
+          ticker: d.ticker,
+          primary_family: DRIVER_FAMILY[d.primary_driver] || "revision_shock",
+          primary_driver: d.primary_driver,
+          trigger_families: [],
+          family_intensity_percentile: d.priority_score ? d.priority_score / 5 : null,
+          selection_reason: d.action,
+          action: d.action,
+          thesis: d.thesis,
+          valuation_state: d.valuation_state,
+          thesis_fragility: d.thesis_fragility,
+          expected_horizon_days: d.expected_horizon_days,
+          source: d.source,
+        }));
+        const picks = rows.filter((d) => actionable.has(d.action)).slice(0, 10);
+        return {
+          available: true,
+          status: "ready",
+          policy: data.policy,
+          selector_date: data.as_of,
+          generated_at: data.as_of,
+          universe_size: s.universe || 0,
+          // The star field draws one star per eligible name and chains the
+          // selected ones, so both have to be filled: passing only the picks
+          // renders an empty sky.
+          eligible_events: rows,
+          selected_events: picks,
+          long_horizon: true,
+          summary: s,
+          operational_status: { seat_utilization: 1 },
+        };
+      }
+      const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let pollTimer = null, tickTimer = null, elapsedBase = 0, tickStart = 0;
+
+      async function getJSON(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+        return r.json();
+      }
+      const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+      };
+      const fmtUsd = (v) => (v >= 0 ? "+$" : "-$") + Math.abs(v).toFixed(2);
+      const fmtPct = (v) => (v >= 0 ? "+" : "") + (v * 100).toFixed(2) + "%";
+      const fmtInt = (v) => (v === null || v === undefined) ? "—" : Number(v).toLocaleString("en-US");
+      const etToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+
+      /* One sentiment scale for every number on both lanes. Four call sites had
+         written their own, and they disagreed about zero and about null: one
+         painted a missing value green. Sign is the only thing that decides here,
+         so a number can never be coloured by anything but its own value.
+
+         `invert` is for figures where up is bad — distance from an entry zone,
+         drawdown. Passing it is a claim about the metric, not about the number.  */
+      const sentiment = (v, { invert = false } = {}) => {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return "void";
+        const n = Number(v) * (invert ? -1 : 1);
+        return n > 0 ? "pos" : n < 0 ? "neg" : "flat";
+      };
+      const numEl = (tag, v, text, opts) =>
+        el(tag, "num " + sentiment(v, opts), text);
+
+      /* Marks are live quotes, yesterday's close, or a mix. Say which. */
+
+      /* The price condition attached to a verdict, and whether it is met.
+
+         An entry action is not decoration: ENTER_ON_PULLBACK means the plan only
+         holds inside its band, so a BUY shown alone reads as "buy now" when the
+         plan says the opposite. `entry_low/high` are the committee's own
+         numbers; the live mark comes from the positions payload. */
+      const ENTRY_ACTION_LABEL = {
+        ENTER_NOW: "at market",
+        ENTER_ON_PULLBACK: "only on a pullback into",
+        ENTER_ON_BREAKOUT: "only on a breakout into",
+      };
+      let LIVE_MARKS = {};
+      const entryConditionEl = (dec) => {
+        const d = dec || {};
+        const action = String(d.entry_action || "");
+        const lo = d.entry_low, hi = d.entry_high;
+        const box = el("div", "entrycond");
+        if (!ENTRY_ACTION_LABEL[action]) return box;
+        if (lo === null || lo === undefined || hi === null || hi === undefined) {
+          box.appendChild(el("span", "kind-sep", ENTRY_ACTION_LABEL[action]));
+          return box;
+        }
+        box.appendChild(el("span", "kind-sep", ENTRY_ACTION_LABEL[action] + " "));
+        box.appendChild(el("span", "zone", `${lo}–${hi}`));
+        const last = LIVE_MARKS[String((dec || {}).ticker || "").toUpperCase()];
+        if (last === undefined || last === null) return box;
+        const inZone = last >= lo && last <= hi;
+        box.appendChild(el("span", inZone ? "d-BUY" : "d-WARN",
+          inZone ? "  · in zone now" : `  · now ${last}, outside`));
+        return box;
+      };
+
+      const priceSourceEl = (source) => {
+        const label = {
+          live_quote: ["live quotes", "live"],
+          mixed: ["some marks are yesterday's close", "stale"],
+          daily_close: ["marks are yesterday's close, not live", "stale"],
+          ledger_mark: ["marks are from the last lane pass, not live", "stale"],
+          // Not a warning: an empty book has nothing to price, which is a
+          // state rather than a failure. It read as an amber alert beside
+          // "Flat. No open paper positions", saying two things at once.
+          none: ["nothing to price", "flat"],
+        }[String(source || "")] || ["price source unknown", "stale"];
+        return el("span", "pricesrc " + label[1], label[0]);
+      };
+
+
+      /* theme */
+      const savedTheme = localStorage.getItem("ta-theme");
+      document.documentElement.dataset.theme = savedTheme || "dark";
+      function syncThemeBtn() {
+        $("theme-toggle").textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark";
+      }
+      $("theme-toggle").addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("ta-theme", next);
+        syncThemeBtn();
+        drawField();
+        drawBg();
+      });
+      for (const seg of document.querySelectorAll("#lane-switch .seg"))
+        seg.addEventListener("click", () => {
+          if (seg.dataset.lane !== LANE) switchLane(seg.dataset.lane);
+        });
+      syncThemeBtn();
+
+      /* scroll-linked background field: three parallax layers of universe
+         dots that drift with the user's scroll. Redraws only on scroll/resize/
+         theme change; static under prefers-reduced-motion. */
+      /* soft round particle sprites (pre-rendered radial falloff) so dust and
+         stars never read as pixel squares up close */
+      const _spriteCache = {};
+      function softSprite(color) {
+        let sp = _spriteCache[color];
+        if (sp) return sp;
+        sp = document.createElement("canvas");
+        sp.width = sp.height = 32;
+        const sctx = sp.getContext("2d");
+        const g = sctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+        g.addColorStop(0, color);
+        g.addColorStop(0.35, color);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        sctx.fillStyle = g;
+        sctx.fillRect(0, 0, 32, 32);
+        _spriteCache[color] = sp;
+        return sp;
+      }
+      function dot(ctx, sprite, x, y, size, alpha) {
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+      }
+      /* Backdrop: three lane-tinted smoke plumes drifting down the page.
+         Motion is mostly autonomous (slow time drift); scroll adds a small
+         constant-factor fall in absolute pixels wrapping over the viewport —
+         never normalized by page height — so a short page scrolls through
+         the same slow smoke as a long one. */
+      const SMOKE_SOURCES = [0.24, 0.5, 0.76];
+      const SMOKE_TONES = {
+        swing: {
+          dark: ["196,150,96", "220,176,118", "158,118,72"],
+          light: ["150,112,62", "170,132,80", "124,92,50"],
+        },
+        long: {
+          dark: ["118,144,176", "142,166,194", "100,124,156"],
+          light: ["84,108,138", "104,128,158", "70,92,120"],
+        },
+      };
+      let smokePuffs = null;
+      let smokeBuf = null, smokeBufCtx = null;
+      const SMOKE_DIV = 3;
+      const _smokeSprites = {};
+      function smokeSprite(tone) {
+        let sp = _smokeSprites[tone];
+        if (sp) return sp;
+        sp = document.createElement("canvas");
+        sp.width = sp.height = 64;
+        const c = sp.getContext("2d");
+        const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, `rgba(${tone},0.34)`);
+        g.addColorStop(0.35, `rgba(${tone},0.2)`);
+        g.addColorStop(0.7, `rgba(${tone},0.06)`);
+        g.addColorStop(1, `rgba(${tone},0)`);
+        c.fillStyle = g;
+        c.fillRect(0, 0, 64, 64);
+        _smokeSprites[tone] = sp;
+        return sp;
+      }
+      function initSmokePuffs() {
+        const rnd = mulberry(31337);
+        smokePuffs = [];
+        for (let i = 0; i < 560; i++) {
+          smokePuffs.push({
+            col: i % 3,
+            u: rnd(),
+            r0: 30 + rnd() * 96,
+            seed: rnd() * 6.283,
+            wob: 0.6 + rnd() * 0.9,
+            depth: 0.55 + rnd() * 0.95,
+            aspect: 1.5 + rnd() * 1.6,
+            lean: (rnd() - 0.5) * 0.5,
+            dens: 0.45 + rnd() * 0.8,
+          });
+        }
+      }
+      function drawBg(t = performance.now()) {
+        const canvas = $("bg");
+        const scale = Math.min(devicePixelRatio || 1, 1.5);
+        const w = innerWidth, h = innerHeight;
+        if (!w || !h) return;
+        if (canvas.width !== Math.round(w * scale)) {
+          canvas.width = w * scale;
+          canvas.height = h * scale;
+        }
+        if (!smokePuffs) initSmokePuffs();
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const dark = document.documentElement.dataset.theme === "dark";
+        const lane = document.body.dataset.lane === "swing" ? "swing" : "long";
+        const tones = SMOKE_TONES[lane][dark ? "dark" : "light"];
+        // draw the smoke small, then upscale: bilinear filtering dissolves the
+        // individual sprites into one continuous volume
+        const bw = Math.max(1, Math.round(w / SMOKE_DIV));
+        const bh = Math.max(1, Math.round(h / SMOKE_DIV));
+        if (!smokeBuf || smokeBuf.width !== bw || smokeBuf.height !== bh) {
+          smokeBuf = document.createElement("canvas");
+          smokeBuf.width = bw;
+          smokeBuf.height = bh;
+          smokeBufCtx = smokeBuf.getContext("2d");
+        }
+        const bctx = smokeBufCtx;
+        bctx.setTransform(1, 0, 0, 1, 0, 0);
+        bctx.clearRect(0, 0, bw, bh);
+        const drift = REDUCED ? 0 : t;
+        const span = h * 1.55;
+        bctx.globalCompositeOperation = dark ? "lighter" : "source-over";
+        for (const s of smokePuffs) {
+          // plume: drifts slowly on its own; scroll adds a gentle fall at a
+          // fixed pixel factor, wrapping over the viewport span
+          const fall = s.u * span + drift * 0.011 * s.wob + scrollY * 0.16 * s.depth;
+          const py = ((fall % span) + span) % span - h * 0.27;
+          const depth01 = Math.max(0, Math.min(1, py / h));
+          const px = SMOKE_SOURCES[s.col] * w
+            + Math.sin(py * 0.0065 + s.seed + drift * 0.00019) * w * 0.055 * (0.35 + depth01)
+            + Math.sin(py * 0.019 - s.seed * 1.6) * w * 0.016;
+          const size = s.r0 * (0.85 + 1.7 * depth01)
+            * (1 + 0.22 * Math.sin(s.seed * 2 + drift * 0.0005));
+          const edge = Math.min(1, Math.max(0, Math.min(py + h * 0.2, h * 1.2 - py) / (h * 0.32)));
+          const breathe = 0.72 + 0.28 * Math.sin(s.seed * 3 + drift * 0.0007);
+          const alpha = (dark ? 0.17 : 0.08) * s.dens * edge * breathe;
+          if (alpha <= 0.004) continue;
+          const sw = (size / Math.sqrt(s.aspect)) / SMOKE_DIV;
+          const sh = (size * Math.sqrt(s.aspect)) / SMOKE_DIV;
+          const bx = (px + s.lean * size) / SMOKE_DIV;
+          const by = py / SMOKE_DIV;
+          bctx.globalAlpha = alpha;
+          bctx.drawImage(smokeSprite(tones[s.col]), bx - sw / 2, by - sh / 2, sw, sh);
+        }
+        bctx.globalAlpha = 1;
+        bctx.globalCompositeOperation = "source-over";
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(smokeBuf, 0, 0, w, h);
+      }
+      let bgLastFrame = 0;
+      function bgTick(t) {
+        if (document.hidden) { requestAnimationFrame(bgTick); return; }
+        if (t - bgLastFrame >= 40) { bgLastFrame = t; drawBg(t); }
+        requestAnimationFrame(bgTick);
+      }
+
+      /* nav */
+      addEventListener("scroll", () => {
+        $("nav").classList.toggle("scrolled", scrollY > 8);
+        if (REDUCED) drawBg();
+      }, { passive: true });
+      $("nav-date").textContent = etToday() + " ET";
+
+      function setStatus(text, { error = false, busy = false } = {}) {
+        const s = $("ask-status");
+        s.className = error ? "error" : "";
+        s.innerHTML = "";
+        if (busy) s.appendChild(el("span", "bar"));
+        s.appendChild(document.createTextNode(text));
+      }
+      function stopTimers() { clearTimeout(pollTimer); clearInterval(tickTimer); pollTimer = tickTimer = null; }
+      function fmtSecs(s) { s = Math.max(0, Math.round(s)); return s < 60 ? s + "s" : Math.floor(s / 60) + "m" + (s % 60) + "s"; }
+      function startTick() {
+        clearInterval(tickTimer);
+        tickStart = Date.now();
+        tickTimer = setInterval(() => {
+          setStatus(`committee running · ${fmtSecs(elapsedBase + (Date.now() - tickStart) / 1000)} · typically a few minutes`, { busy: true });
+        }, 1000);
+      }
+
+      /* transcript */
+      /* Committee reports are markdown (##/### headers, **bold**, `code`,
+         "- " lists, blank-line paragraphs) — the only subset the LLM prompts
+         actually ask for. Escaping first means a stray "<" in report text
+         can never become a tag; mdToHtml only ever adds tags, never lets
+         input content supply one. */
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function mdInline(s) {
+        return s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                .replace(/`([^`]+)`/g, "<code>$1</code>");
+      }
+      function mdToHtml(text) {
+        const out = [];
+        let listOpen = false;
+        const closeList = () => { if (listOpen) { out.push("</ul>"); listOpen = false; } };
+        for (const raw of escapeHtml(text).split("\n")) {
+          const line = raw.trimEnd();
+          const h = line.match(/^(#{1,4})\s+(.*)/);
+          if (h) { closeList(); const lvl = Math.min(h[1].length + 2, 4); out.push(`<h${lvl}>${mdInline(h[2])}</h${lvl}>`); continue; }
+          const li = line.match(/^[-*]\s+(.*)/);
+          if (li) { if (!listOpen) { out.push("<ul>"); listOpen = true; } out.push(`<li>${mdInline(li[1])}</li>`); continue; }
+          closeList();
+          if (line.trim()) out.push(`<p>${mdInline(line)}</p>`);
+        }
+        closeList();
+        return out.join("");
+      }
+      function renderMd(container, value) {
+        const box = el("div", "md");
+        box.innerHTML = mdToHtml(value);
+        container.appendChild(box);
+      }
+      function renderText(container, value) {
+        if (typeof value === "string" && value.trim()) { renderMd(container, value); return true; }
+        if (value && typeof value === "object") {
+          let any = false;
+          for (const [k, v] of Object.entries(value)) {
+            if (typeof v === "string" && v.trim()) {
+              container.appendChild(el("h4", null, SUB_LABELS[k] || k));
+              renderMd(container, v);
+              any = true;
+            } else if (typeof v === "number") {
+              container.appendChild(el("h4", null, (SUB_LABELS[k] || k) + ": " + v));
+              any = true;
+            }
+          }
+          return any;
+        }
+        return false;
+      }
+      function buildTranscript(state, { openKey = "final_trade_decision" } = {}) {
+        const box = el("div", "transcript");
+        for (const [key, label] of SECTIONS) {
+          if (!(key in (state || {}))) continue;
+          const det = document.createElement("details");
+          det.dataset.section = key;
+          const sum = el("summary", null, label);
+          const body = el("div", "body");
+          if (!renderText(body, state[key])) continue;
+          det.appendChild(sum); det.appendChild(body);
+          if (key === openKey) det.open = true;
+          box.appendChild(det);
+        }
+        return box;
+      }
+      function buildProgression(state, container, transcriptBox) {
+        container.innerHTML = "";
+        for (const [key, label] of SECTIONS) {
+          const has = key in (state || {});
+          const b = el("button", null, label);
+          b.type = "button";
+          b.disabled = !has;
+          if (has) {
+            b.addEventListener("click", () => {
+              const det = transcriptBox.querySelector(`details[data-section="${key}"]`);
+              if (det) { det.open = true; det.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" }); }
+              container.querySelectorAll("button").forEach((x) => x.classList.remove("on"));
+              b.classList.add("on");
+            });
+          }
+          container.appendChild(b);
+        }
+      }
+
+      /* ad-hoc analyze flow */
+      /* HOLD is a catch-all bucket; name which kind when the row says.
+         "HOLD · WATCH" is waiting for a trigger, "HOLD · NO TRADE" is a pass,
+         "HOLD · GATE BLOCK" is the safety gate refusing an entry. */
+      function holdKind(row) {
+        if ((row.decision || "") !== "HOLD") return null;
+        const text = String(row.raw_decision_text || "");
+        if (!text.startsWith("[swing]")) return null;
+        const head = text.slice(7).split("\n")[0].trim();
+        if (head.includes("SwingSafetyGate BLOCK")) return "GATE BLOCK";
+        if (head.includes("unparseable")) return "UNPARSEABLE";
+        for (const k of ["WATCH", "NO_TRADE", "REDUCE"])
+          if (head.includes(k)) return k.replace("_", " ");
+        return null;
+      }
+      function decisionLabel(row) {
+        const kind = holdKind(row);
+        return kind ? (row.decision + " · " + kind) : (row.decision || "");
+      }
+
+      /* The five HOLD kinds are not one scale. WATCH, NO TRADE and REDUCE are
+         verdicts about the company and run good to bad. GATE BLOCK and
+         UNPARSEABLE are the pipeline stopping: the first is the safety gate
+         refusing, the second is the committee's output being unreadable —
+         nobody knows what it said. Rendering that in the same tone as WATCH
+         made a failure look like a mild opinion. */
+      const KIND_TONE = {
+        "WATCH": "d-BUY",
+        "NO TRADE": "d-HOLD",
+        "REDUCE": "d-SELL",
+        "GATE BLOCK": "d-WARN",
+        "UNPARSEABLE": "d-FAIL",
+      };
+
+      function decisionCell(row) {
+        const cell = el("td");
+        const kind = holdKind(row);
+        cell.appendChild(el("span", "d-" + (row.decision || ""), row.decision || ""));
+        if (kind) {
+          cell.appendChild(el("span", "kind-sep", " · "));
+          cell.appendChild(el("span", KIND_TONE[kind] || "d-HOLD", kind));
+        }
+        return cell;
+      }
+
+      function renderResult(res) {
+        stopTimers();
+        $("result").style.display = "block";
+        const decision = res.decision || "no_decision";
+        $("decision-hero").className = "decision-hero " + decision;
+        const badge = $("badge");
+        badge.textContent = decision === "no_decision" ? "NO DECISION" : decisionLabel(res) || decision;
+        badge.className = "decision-word " + decision;
+        $("result-meta").textContent =
+          `${res.ticker} · ${res.trading_date} · ${fmtSecs(res.elapsed_seconds || 0)}` +
+          (res.deep_model ? ` · ${res.deep_model}/${res.quick_model}` : "") +
+          (res.cached ? " · cached" : "");
+        const tags = $("decision-tags");
+        tags.innerHTML = "";
+        tags.appendChild(el("span", "tag obs", "Observation only"));
+        tags.appendChild(el("span", "tag", "Ad-hoc · isolated"));
+        const box = $("thinking");
+        box.innerHTML = "";
+        if (res.status === "error") setStatus("analysis failed · " + (res.error || "unknown error"), { error: true });
+        else setStatus(`done · ${res.ticker} → ${decision}`);
+        const transcript = buildTranscript(res.final_state || {});
+        if (transcript.children.length) box.appendChild(transcript);
+        else if (res.raw_decision_text) box.appendChild(el("pre", null, res.raw_decision_text));
+        buildProgression(res.final_state || {}, $("progression"), box);
+        $("result").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "nearest" });
+        loadHistory();
+      }
+      function poll(ticker) {
+        pollTimer = setTimeout(async () => {
+          try {
+            const res = await getJSON(`${API}/analyze/${ticker}`);
+            if (res.status === "running") {
+              elapsedBase = res.elapsed_seconds || 0;
+              startTick();
+              poll(ticker);
+            } else if (res.status === "ready" || res.status === "error") {
+              renderResult(res);
+              $("go").disabled = false;
+            } else {
+              stopTimers();
+              setStatus("state lost (server may have restarted). Please submit again.", { error: true });
+              $("go").disabled = false;
+            }
+          } catch (e) {
+            stopTimers();
+            setStatus("poll failed · " + e.message, { error: true });
+            $("go").disabled = false;
+          }
+        }, 5000);
+      }
+      $("ask-form").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const ticker = $("ticker").value.trim().toUpperCase();
+        if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(ticker)) {
+          setStatus("invalid ticker (letters first, max 10 chars)", { error: true });
+          return;
+        }
+        $("go").disabled = true;
+        stopTimers();
+        try {
+          const res = await fetch(`${API}/analyze`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ticker,
+              lane: LANE === "swing" ? "swing" : "long",
+              track: LANE === "swing" && $("track-toggle").checked,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          if (data.status === "ready") {
+            renderResult(data);
+            $("go").disabled = false;
+          } else if (data.status === "running" && data.ticker !== ticker) {
+            setStatus(`another analysis is already running (${data.ticker}). Try again when it finishes.`, { error: true });
+            $("go").disabled = false;
+          } else {
+            elapsedBase = 0;
+            startTick();
+            poll(ticker);
+          }
+        } catch (e) {
+          setStatus("submit failed · " + e.message, { error: true });
+          $("go").disabled = false;
+        }
+      });
+
+      async function loadHistory() {
+        try {
+          const data = await getJSON(`${API}/analyze-history?limit=14`);
+          if (!data.rows.length) return;
+          const row = $("history-row");
+          row.innerHTML = "";
+          for (const r of data.rows) {
+            const chip = el("button", "hchip");
+            chip.type = "button";
+            chip.appendChild(el("span", null, r.ticker));
+            chip.appendChild(el("span", "d-" + (r.status === "error" ? "ERR" : r.decision || ""), r.status === "error" ? "ERR" : r.decision || "?"));
+            if (r.committee === "swing") chip.appendChild(el("span", "date", "swing"));
+            chip.appendChild(el("span", "date", r.trading_date));
+            chip.addEventListener("click", async () => {
+              try { renderResult(await getJSON(`${API}/analyze/${r.ticker}?date=${r.trading_date}`)); }
+              catch (e) { setStatus("history load failed · " + e.message, { error: true }); }
+            });
+            row.appendChild(chip);
+          }
+        } catch (e) { /* non-blocking */ }
+      }
+
+      /* ── selector artifact: hero status, field, events, funnel, families ── */
+      /* One template, two lanes. LANE decides which lane's data fills every
+         slot; both payloads are fetched once and re-picked on toggle. */
+      let LANE = localStorage.getItem("v3lane") === "long" ? "long" : "swing";
+      let SELECTOR = null;   // whichever lane currently feeds hero + star map
+      let EVENTS = null;     // av event lane artifact (swing source of truth)
+      let LH = null;         // long-horizon dashboard payload
+      let REPORT = null;     // av lane daily report
+      let DECISION_MAP = {};
+      let ZONEWATCH = null;  // intraday zone watcher: zones + today's hits
+      let ADHOC_SHADOW = null;  // ad-hoc shadow ledger: tracked picks, watching/open/closed
+
+      let laneRung = null;
+      const modeLabel = () =>
+        laneRung === "shadow_positions" ? "Shadow positions · not advice" : "Observation only";
+
+      function statusItem(label, value) {
+        const it = el("div", "item");
+        it.appendChild(el("span", "label", label));
+        it.appendChild(el("span", "v", value));
+        return it;
+      }
+      function heroStatus(sel) {
+        const line = $("sys-status-line");
+        line.innerHTML = "";
+        line.appendChild(statusItem("Selector policy", sel && sel.available ? (sel.policy || "—") : "awaiting first run"));
+        line.appendChild(statusItem("Universe", sel && sel.available
+          ? fmtInt(sel.universe_size) + (sel.long_horizon ? " screened" : " equities") : "—"));
+        line.appendChild(statusItem("Last refresh", sel && sel.available ? (sel.generated_at || "").slice(0, 16).replace("T", " ") : "pending"));
+        // laneRung is the source of truth: heroStatus rebuilds this whole line,
+        // so writing the mode in from loadPositions alone would lose the race
+        // whenever loadSelector finishes second.
+        const mode = statusItem("Mode", modeLabel());
+        mode.querySelector(".v").id = "sys-mode-value";
+        line.appendChild(mode);
+        line.appendChild(statusItem("Data vendor", "Alpha Vantage · yfinance fallback"));
+        line.appendChild(statusItem("Session", (sel && sel.selector_date) || etToday()));
+      }
+      function heroCount(sel) {
+        const box = $("hero-count");
+        box.innerHTML = "";
+        if (!sel || !sel.available) {
+          box.appendChild(el("span", "rest", "Selector artifact not yet produced for this session. The first av-mode run lands after the nightly data refresh."));
+          return;
+        }
+        if (sel.long_horizon) {
+          const s = sel.summary || {};
+          box.appendChild(el("span", "big", fmtInt(s.eligible)));
+          box.appendChild(el("span", "rest",
+            `companies cleared every gate, from ${fmtInt(s.universe)} screened · ` +
+            `${fmtInt(s.held)} held · ${fmtInt(s.committee_reviewed)} reviewed by the committee`));
+          return;
+        }
+        const n = (sel.selected_events || []).length;
+        box.appendChild(el("span", "big", String(n)));
+        box.appendChild(el("span", "rest", `events selected from ${fmtInt(sel.universe_size)} liquid US equities` +
+          (sel.status === "degraded" ? " · degraded run" : ` · seat utilization ${Math.round(((sel.operational_status || {}).seat_utilization || 0) * 100)}%`)));
+      }
+
+      /* market universe star map — ambient, slow, informative.
+         Twinkling universe dots, family-colored event stars with breathing
+         halos, hairline constellation links across today's selected seats,
+         and ticker captions. Static single frame under reduced motion. */
+      function mulberry(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      let fieldDots = [];
+      let fieldLayout = null;
+      let fieldAnimating = false;
+      let fieldBornAt = 0;
+      function buildFieldLayout(w, h) {
+        const rnd = mulberry(20260727);
+        const base = [];
+        const N = Math.min((SELECTOR && SELECTOR.universe_size) || 1500, 1500);
+        for (let i = 0; i < N; i++) {
+          base.push({
+            x: 8 + rnd() * (w - 16),
+            y: 12 + rnd() * (h - 24),
+            r: 0.9 + rnd() * 1.1,
+            ph: rnd() * Math.PI * 2,
+            tw: i % 3 === 0,
+          });
+        }
+        const selectedSet = new Set(((SELECTOR && SELECTOR.selected_events) || []).map((e) => e.ticker));
+        const stars = [];
+        (((SELECTOR && SELECTOR.eligible_events) || [])).forEach((e, i) => {
+          const rr = mulberry(i * 7919 + 13);
+          stars.push({
+            x: 40 + rr() * (w - 110),
+            y: 34 + rr() * (h - 68),
+            ticker: e.ticker,
+            family: e.primary_family,
+            selected: selectedSet.has(e.ticker),
+            ph: rr() * Math.PI * 2,
+          });
+        });
+        const chain = stars.filter((d) => d.selected).sort((a, b) => a.x - b.x);
+        fieldDots = stars;
+        return { w, h, base, stars, chain };
+      }
+      function renderField(t) {
+        const canvas = $("field");
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        const dpr = devicePixelRatio || 1;
+        if (canvas.width !== Math.round(rect.width * dpr)) {
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          fieldLayout = null;
+        }
+        if (!fieldLayout) fieldLayout = buildFieldLayout(rect.width, rect.height);
+        const L = fieldLayout;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, L.w, L.h);
+        const dark = document.documentElement.dataset.theme === "dark";
+        const css = getComputedStyle(document.documentElement);
+        const famColor = {
+          revision_shock: css.getPropertyValue("--fam-revision").trim(),
+          earnings_event: css.getPropertyValue("--fam-earnings").trim(),
+          news_shock: css.getPropertyValue("--fam-news").trim(),
+        };
+        const baseA = dark ? 0.34 : 0.18;
+        const born = Math.min(1, (t - fieldBornAt) / 1400);
+        const dustSp = softSprite(dark ? "#ffffff" : "#111111");
+        for (const d of L.base) {
+          const twinkle = d.tw ? 0.62 + 0.38 * Math.sin(t * 0.0011 + d.ph) : 1;
+          const dx = 2.2 * Math.sin(t * 0.00007 + d.ph);
+          dot(ctx, dustSp, d.x + dx, d.y, 2.4 + d.r * 2.4, baseA * twinkle * born);
+        }
+        ctx.globalAlpha = 1;
+        if (L.chain.length > 1) {
+          ctx.globalAlpha = (dark ? 0.32 : 0.2) * born;
+          ctx.strokeStyle = dark ? "#ffffff" : "#111111";
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(L.chain[0].x, L.chain[0].y);
+          for (let i = 1; i < L.chain.length; i++) ctx.lineTo(L.chain[i].x, L.chain[i].y);
+          ctx.stroke();
+        }
+        const labelable = L.w > 640;
+        for (const star of L.stars) {
+          const color = famColor[star.family] || (dark ? "#ffffff" : "#111111");
+          const sprite = softSprite(color);
+          if (star.selected) {
+            const breath = 34 + 9 * Math.sin(t * 0.0012 + star.ph);
+            dot(ctx, sprite, star.x, star.y, breath, 0.5 * born);
+            dot(ctx, sprite, star.x, star.y, 9, 0.98 * born);
+            dot(ctx, dustSp, star.x, star.y, 4.5, 0.9 * born);
+            if (labelable) {
+              ctx.globalAlpha = 0.9 * born;
+              ctx.fillStyle = color;
+              ctx.font = "600 10px " + '"SF Mono", ui-monospace, monospace';
+              ctx.fillText(star.ticker, star.x + 12, star.y + 3.5);
+            }
+          } else {
+            dot(ctx, sprite, star.x, star.y, 7, 0.8 * born);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+      let fieldLastFrame = 0;
+      function fieldTick(t) {
+        if (!fieldAnimating) return;
+        if (t - fieldLastFrame >= 33) { fieldLastFrame = t; renderField(t); }
+        requestAnimationFrame(fieldTick);
+      }
+      function drawField() {
+        fieldLayout = null;
+        if (REDUCED) { renderField(fieldBornAt + 4000); return; }
+        if (!fieldAnimating) {
+          fieldAnimating = true;
+          fieldBornAt = performance.now();
+          requestAnimationFrame(fieldTick);
+        }
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) fieldAnimating = false;
+        else if (!REDUCED) { fieldAnimating = true; requestAnimationFrame(fieldTick); }
+      });
+      $("field").addEventListener("mousemove", (ev) => {
+        const rect = $("field").getBoundingClientRect();
+        const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+        let best = null, bd = 14;
+        for (const d of fieldDots) {
+          const dist = Math.hypot(d.x - mx, d.y - my);
+          if (dist < bd) { bd = dist; best = d; }
+        }
+        const tip = $("field-tip");
+        if (best) {
+          tip.style.display = "block";
+          tip.style.left = best.x + 10 + "px";
+          tip.style.top = best.y - 10 + "px";
+          tip.textContent = best.ticker + " · " + (FAMILY_LABEL[best.family] || best.family);
+        } else tip.style.display = "none";
+      });
+      $("field").addEventListener("mouseleave", () => { $("field-tip").style.display = "none"; });
+      addEventListener("resize", () => { if (SELECTOR) drawField(); drawBg(); });
+
+      /* human-readable event sentence */
+      function eventSentence(e) {
+        const f = e.raw_features || {};
+        const xs = e.cross_section_scores || {};
+        if (e.primary_family === "revision_shock") {
+          // Always state the move in per-share terms: a percentage is meaningless
+          // (and wildly inflated) when the prior estimate sits near zero or the
+          // sign flips, which the feature layer flags as relative_pct_valid=false.
+          const dir = (f.delta_abs || 0) >= 0 ? "up" : "down";
+          const move = (f.eps_baseline != null && f.eps_now != null)
+            ? `$${Number(f.eps_baseline).toFixed(2)} → $${Number(f.eps_now).toFixed(2)}`
+            : "?";
+          const material = f.delta_price_scaled != null
+            ? `${Math.abs(f.delta_price_scaled * 100).toFixed(2)}% of price`
+            : null;
+          const pctNote = (f.relative_pct_valid && Number(f.eps_baseline) > 0 && f.delta_scaled != null)
+            ? `, ${Math.abs(f.delta_scaled * 100).toFixed(1)}%`
+            : "";
+          const xsp = xs.pct != null ? (xs.pct * 100).toFixed(1) : null;
+          return `Consensus EPS for FY ${f.fiscal_date_ending || "?"} was revised ${dir}: ` +
+            `${move} per share${pctNote}` + (material ? ` (${material})` : "") +
+            ` over ${f.snapshot_gap_days || "?"} days` +
+            (xsp ? `, the ${xsp}th percentile of today's cross-section` : "") +
+            (f.revision_up_7d || f.revision_down_7d ? ` · ${f.revision_up_7d || 0}↑ / ${f.revision_down_7d || 0}↓ analyst moves in 7d` : "") + ".";
+        }
+        if (e.primary_family === "earnings_event") {
+          // surprise vs consensus, plus the same surprise scaled by price (SUE),
+          // which is what actually says whether the beat/miss is material
+          const sp = f.eps_surprise_pct != null ? `${f.eps_surprise_pct >= 0 ? "+" : ""}${Number(f.eps_surprise_pct).toFixed(1)}% EPS surprise` : "earnings report";
+          const sue = f.sue != null ? ` (${Math.abs(f.sue * 100).toFixed(2)}% of price)` : "";
+          const r = f.day0_return != null ? `, day-0 move ${fmtPct(f.day0_return)}` : "";
+          return `Reported ${f.reported_date || "?"} (${String(f.report_time || "?").replace("-", " ")}): ${sp}${sue}${r}. Filing completeness ${((f.filing_completeness_score || 0) * 100).toFixed(0)}%.`;
+        }
+        if (e.primary_family === "news_shock") {
+          const wc = f.weighted_article_count != null ? Number(f.weighted_article_count).toFixed(1) : "?";
+          const s = f.weighted_sentiment != null ? `, relevance-weighted sentiment ${Number(f.weighted_sentiment).toFixed(2)}` : "";
+          return `${f.unique_article_clusters || "?"} independent story clusters (${wc} relevance-weighted mass) across ${f.unique_sources || "?"} sources${s}.`;
+        }
+        return "Information event.";
+      }
+
+      function renderEvents(sel) {
+        const box = $("events-body");
+        box.innerHTML = "";
+        if (!sel || !sel.available) {
+          box.appendChild(el("div", "empty", "No selector artifact for this session yet. The event feed populates after the nightly refresh and the next lane run."));
+          return;
+        }
+        const rows = sel.selected_events || [];
+        if (!rows.length) {
+          box.appendChild(el("div", "empty", sel.status === "degraded"
+            ? "Degraded run: " + (sel.degraded_reason || "input data unavailable") + ". Holdings review only."
+            : "The selector found no event today that cleared its gates. That is a valid outcome, not an error."));
+          return;
+        }
+        rows.forEach((e, i) => {
+          const row = el("div", "event-row");
+          row.tabIndex = 0;
+          const left = el("div");
+          left.appendChild(el("div", "idx", String(i + 1).padStart(2, "0")));
+          left.appendChild(el("div", "tk", e.ticker));
+          left.appendChild(el("div", "fam " + e.primary_family, FAMILY_LABEL[e.primary_family] || e.primary_family));
+          if ((e.trigger_families || []).length > 1) left.appendChild(el("div", "label", "multi-trigger"));
+          const mid = el("div", "desc", eventSentence(e));
+          const side = el("div", "side");
+          const dec = DECISION_MAP[e.ticker];
+          side.appendChild(el("span", "label", "Committee"));
+          if (dec && dec.decision && dec.decision !== "no_decision") {
+            side.appendChild(el("span", "d-" + dec.decision + " mono", decisionLabel(dec)));
+            /* BUY answers "own this", never "at any price". The plan's own
+               action and zone were on the decision detail only, so a card
+               reading BUY looked like an instruction to buy now while the plan
+               said ENTER_ON_PULLBACK and the price sat outside its band. */
+            side.appendChild(entryConditionEl(dec));
+          } else if (dec) {
+            side.appendChild(el("span", "empty", "declined to form a tradeable view"));
+          } else {
+            side.appendChild(el("span", "empty", "pending"));
+          }
+          const inten = el("div", "intensity");
+          inten.appendChild(el("span", "label",
+            "Seat rank " + ((e.family_intensity_percentile || 0) * 100).toFixed(0) + "% of " +
+            (FAMILY_LABEL[e.primary_family] || e.primary_family).toLowerCase() + " today"));
+          const track = el("div", "track");
+          const fill = el("div", "fill");
+          track.appendChild(fill);
+          inten.appendChild(track);
+          side.appendChild(inten);
+          side.appendChild(el("span", "label", "Reason · " + (e.selection_reason || "")));
+          const zone = ZONEWATCH && (ZONEWATCH.zones || []).find((z) => z.ticker === e.ticker);
+          if (zone) {
+            const hitAt = (ZONEWATCH.alerted || {})[e.ticker];
+            /* A crossing here is queued to the lane for its own safety-gate
+               re-check, not filled — swing_zone_watch.py emails only when
+               the lane actually fills, which this is not. "emailed" claimed
+               a notification that never went out. "hit ... emailed" was also
+               frozen for the day: without the live mark, a price that has
+               since run well past the zone still read as an active alert. */
+            const last = LIVE_MARKS[e.ticker];
+            const stillInZone = last !== undefined && last !== null &&
+              last >= zone.entry_low && last <= zone.entry_high;
+            const nowSuffix = (hitAt && last !== undefined && last !== null)
+              ? (stillInZone ? " · still in zone" : ` · now ${last}, outside`)
+              : "";
+            const zw = el("span", "label zone-watch" + (hitAt ? " hit" : ""),
+              hitAt
+                ? `IN ZONE ${zone.entry_low.toFixed(2)}–${zone.entry_high.toFixed(2)} · hit ${hitAt.slice(11, 16)} ET, queued to lane${nowSuffix}`
+                : `MONITORING ${zone.entry_low.toFixed(2)}–${zone.entry_high.toFixed(2)} · 1-min quotes`);
+            side.appendChild(zw);
+          }
+          row.appendChild(left); row.appendChild(mid); row.appendChild(side);
+          row.appendChild(el("span", "open-cue", "Open analysis →"));
+          const openIt = () => openEventPanel(e, sel.selector_date);
+          row.addEventListener("click", openIt);
+          row.addEventListener("keydown", (ev2) => { if (ev2.key === "Enter") openIt(); });
+          box.appendChild(row);
+          requestAnimationFrame(() => { fill.style.transform = "scaleX(" + Math.max(0.03, e.family_intensity_percentile || 0) + ")"; });
+        });
+      }
+
+      function renderFunnel(sel) {
+        const box = $("funnel");
+        box.innerHTML = "";
+        const steps = [];
+        if (sel && sel.available) {
+          const c = sel.counts || {};
+          const lh = !!sel.long_horizon;
+          const raw = (c.eligible || 0) + (c.cooldown_suppressed || 0) + (c.hard_gate_rejected || 0);
+          steps.push([fmtInt(sel.universe_size), lh ? "companies screened" : "liquid US universe"]);
+          steps.push([fmtInt(raw), lh ? "with usable filings" : "signals examined"]);
+          steps.push([fmtInt((c.eligible || 0) + (c.cooldown_suppressed || 0)), "passed all gates"]);
+          steps.push([fmtInt(c.eligible), lh ? "eligible companies" : "eligible events"]);
+          steps.push([fmtInt(c.selected), "committee seats"]);
+        } else {
+          steps.push(["1,500", "liquid US universe"], ["—", "signals examined"], ["—", "passed all gates"], ["—", "eligible events"], ["—", "committee seats"]);
+        }
+        for (const [n, d] of steps) {
+          const s = el("div", "step");
+          // The real number is the default, not the animation's destination.
+          // Starting at "0" hid the content behind requestAnimationFrame, which
+          // does not run in a hidden tab — the funnel read 0 / 0 / 0 / 0 / 0
+          // permanently for anyone whose tab was in the background when it
+          // scrolled into view.
+          const num = el("div", "n", n);
+          num.dataset.target = n;
+          s.appendChild(num);
+          s.appendChild(el("div", "d", d));
+          box.appendChild(s);
+        }
+        if (!REDUCED) countUpWhenVisible(box);
+      }
+      function countUpWhenVisible(box) {
+        // Enhancement only: the numbers are already correct on screen, so a
+        // browser that never fires this — hidden tab, headless renderer, an
+        // observer that misses — leaves them right rather than blank.
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((x) => x.isIntersecting)) return;
+          if (document.hidden) { io.disconnect(); return; }
+          io.disconnect();
+          box.querySelectorAll(".n").forEach((numEl) => {
+            const target = numEl.dataset.target;
+            const val = parseInt(String(target).replace(/,/g, ""), 10);
+            if (isNaN(val)) { numEl.textContent = target; return; }
+            const t0 = performance.now();
+            const dur = 550;
+            const step = (t) => {
+              const p = Math.min(1, (t - t0) / dur);
+              const eased = 1 - Math.pow(1 - p, 3);
+              numEl.textContent = Math.round(val * eased).toLocaleString("en-US");
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          });
+        }, { threshold: 0.4 });
+        io.observe(box);
+      }
+
+      function familySymbol(kind) {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 60 26");
+        svg.setAttribute("width", "60");
+        const mk = (d, dash) => {
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", "currentColor");
+          p.setAttribute("stroke-width", "1.4");
+          if (dash) p.setAttribute("stroke-dasharray", dash);
+          svg.appendChild(p);
+        };
+        if (kind === "revision_shock") { mk("M2 20 L28 20"); mk("M2 12 L40 12"); mk("M2 4 L58 4"); }
+        if (kind === "earnings_event") { mk("M2 13 L58 13", "3 3"); mk("M2 22 L20 22 L30 4 L40 22 L58 22"); }
+        if (kind === "news_shock") { mk("M6 13 L58 13"); mk("M6 13 L44 3"); mk("M6 13 L44 23"); }
+        return svg;
+      }
+      function renderFamilies(sel) {
+        const defs = [
+          ["revision_shock", "revision", "Revision", "Consensus expectations changed unusually relative to the company's own history and the current market cross-section."],
+          ["earnings_event", "earnings", "Earnings", "A new earnings release, filing, or guidance update created a high-information event."],
+          ["news_shock", "news", "News", "The company's news flow changed materially in volume, source diversity, relevance, or sentiment."],
+        ];
+        const box = $("families");
+        box.innerHTML = "";
+        const summary = (sel && sel.family_summary) || {};
+        for (const [key, varName, name, desc] of defs) {
+          const f = el("div", "family");
+          const sym = familySymbol(key);
+          sym.style.color = `var(--fam-${varName})`;
+          f.appendChild(sym);
+          f.appendChild(el("h3", null, name));
+          f.appendChild(el("p", null, desc));
+          const stats = el("div", "stats");
+          const s = summary[key] || {};
+          const line1 = el("div"); line1.appendChild(el("span", null, "Eligible today")); line1.appendChild(document.createTextNode(String(s.eligible ?? "—")));
+          const line2 = el("div"); line2.appendChild(el("span", null, "Seats")); line2.appendChild(document.createTextNode(String(s.selected ?? "—")));
+          stats.appendChild(line1); stats.appendChild(line2);
+          f.appendChild(stats);
+          box.appendChild(f);
+        }
+      }
+
+      /* detail side panel */
+      function closePanel() { $("panel").classList.remove("open"); $("panel-backdrop").classList.remove("open"); }
+      $("panel-close").addEventListener("click", closePanel);
+      $("panel-backdrop").addEventListener("click", closePanel);
+      addEventListener("keydown", (e) => { if (e.key === "Escape") closePanel(); });
+      /* `node` wins over `value` when given, so a fact can carry per-word tone
+         (a state transition has two subjects and cannot take one colour). */
+      function factEl(label, value, node) {
+        const f = el("div", "fact");
+        f.appendChild(el("div", "k", label));
+        const v = el("div", "v", node ? undefined : value);
+        if (node) v.appendChild(node);
+        f.appendChild(v);
+        return f;
+      }
+      async function openEventPanel(event, date) {
+        $("panel-ticker").textContent = event.ticker;
+        $("panel-meta").textContent = `${FAMILY_LABEL[event.primary_family] || event.primary_family} · ${date} · event ${event.event_id}`;
+        const body = $("panel-body");
+        body.innerHTML = "";
+        const facts = el("div", "trip-grid");
+        facts.appendChild(factEl("Intensity pct", ((event.family_intensity_percentile || 0) * 100).toFixed(1) + "%"));
+        facts.appendChild(factEl("Rank in family", "#" + (event.rank_within_family || "?")));
+        facts.appendChild(factEl("Selection", event.selection_reason || "—"));
+        facts.appendChild(factEl("Cluster", event.event_cluster_id || "—"));
+        body.appendChild(facts);
+        body.appendChild(el("p", null, eventSentence(event)));
+        body.appendChild(el("div", "loadwait", "loading committee transcript…"));
+        $("panel").classList.add("open");
+        $("panel-backdrop").classList.add("open");
+        try {
+          const row = await getJSON(`${API}/decisions/${event.ticker}/${date}`);
+          const lw = body.querySelector(".loadwait");
+          if (lw) lw.remove();
+          const head = el("div", "decision-hero " + (row.decision || "no_decision"));
+          const word = el("div", "decision-word " + (row.decision || "no_decision"), row.decision === "no_decision" || !row.decision ? "NO DECISION" : decisionLabel(row));
+          word.style.fontSize = "44px";
+          head.appendChild(word);
+          head.appendChild(el("div", "decision-underline"));
+          body.appendChild(head);
+          const plan = swingPlanFacts(row.final_state);
+          if (plan) body.appendChild(plan);
+          body.appendChild(buildTranscript(row.final_state || {}));
+        } catch (e) {
+          const lw = body.querySelector(".loadwait");
+          if (lw) lw.textContent = "committee has not evaluated this event yet";
+        }
+      }
+
+      async function loadSelector() {
+        try { REPORT = await getJSON(`${API}/report`); }
+        catch (e) { REPORT = { available: false, fetch_failed: true }; }
+        try { LH = await getJSON(`${API_LH}/dashboard?limit=60`); }
+        catch (e) { LH = { available: false, fetch_failed: true }; }
+        try { EVENTS = await getJSON(`${API}/selector`); }
+        catch (e) { EVENTS = { available: false, fetch_failed: true }; }
+        try { ZONEWATCH = await getJSON(`${API}/zone-watch`); }
+        catch (e) { ZONEWATCH = null; }
+        try { ADHOC_SHADOW = await getJSON(`${API}/adhoc-shadow-ledger`); }
+        catch (e) { ADHOC_SHADOW = null; }
+        try {
+          const dec = await getJSON(`${API}/decisions?limit=60`);
+          DECISION_MAP = {};
+          for (const r of dec.rows || []) {
+            if (EVENTS && EVENTS.selector_date && r.trading_date === EVENTS.selector_date && !(r.ticker in DECISION_MAP)) {
+              DECISION_MAP[r.ticker] = r;
+            }
+          }
+        } catch (e) { /* non-blocking */ }
+        // Live marks for the names on the events feed, so a committed zone can
+        // say whether it is met now rather than leaving BUY to be read as
+        // "buy at whatever it costs".
+        try {
+          const names = Object.keys(DECISION_MAP);
+          if (names.length) {
+            const m = await getJSON(`${API}/marks?tickers=${encodeURIComponent(names.join(","))}`);
+            LIVE_MARKS = m.marks || {};
+          }
+        } catch (e) { LIVE_MARKS = {}; }
+        renderLaneViews();
+      }
+
+      /* Everything lane-dependent re-renders here, from cached payloads, so
+         the 波段/长期 toggle is instant and refetch-free. */
+      function renderLaneViews() {
+        SELECTOR = LANE === "swing" ? EVENTS : longHorizonAsSelector(LH);
+        heroStatus(SELECTOR);
+        heroCount(SELECTOR);
+        drawField();
+        if (LANE === "swing") {
+          renderEvents(EVENTS);
+          renderFunnel(EVENTS);
+          renderFamilies(EVENTS);
+          renderSystem(EVENTS, REPORT);
+          // Also here, not only from the nav loader: the loader runs on click,
+          // so a payload that arrived after the first paint never reached the
+          // screen and the empty state stayed up with the data sitting in memory.
+          if ($("lh-body")) renderEntryLayer($("lh-body"));
+        } else {
+          renderLongEvents(LH);
+          renderFunnel(longHorizonFunnel(LH));
+          renderFamilies(longHorizonFamilies(LH));
+          renderSystem(longHorizonAsSelector(LH), null);
+        }
+        renderOverviewVerdicts();
+        applyLaneChrome();
+      }
+
+      /* Overview strip: what the selector seated today, and what the
+         committee ruled on each seat. Swing reads the event lane's decision
+         log; long reads the long-horizon decisions. */
+      const SEAT_LABEL = {
+        held_review: "Book", weakening_review: "Weakening",
+        new_eligible: "New thesis", building_backfill: "Backfill",
+        red_team: "Red team",
+      };
+      function renderOverviewVerdicts() {
+        const box = $("overview-verdicts");
+        box.innerHTML = "";
+        const rows = [];
+        if (LANE === "swing") {
+          for (const e of (SELECTOR && SELECTOR.selected_events) || []) {
+            const d = DECISION_MAP[e.ticker];
+            rows.push({ tk: e.ticker, fam: FAMILY_LABEL[e.primary_family] || e.primary_family,
+                        verdict: d ? decisionLabel(d) : "pending",
+                        tone: d && d.decision ? "d-" + d.decision : "" });
+          }
+        } else {
+          // Seats, not the ranking. LH.decisions is the top of the screen —
+          // mostly names no committee looked at — so titling it "committee
+          // reviewed" was wrong, and it could not show a seat whose verdict
+          // was thrown out: read_dashboard drops rejected rows from the
+          // ranking precisely because they were not acted on.
+          for (const c of (LH && LH.committee) || []) {
+            rows.push({
+              tk: c.ticker, fam: SEAT_LABEL[c.seat] || c.seat || "",
+              verdict: c.action || "pending",
+              tone: ACTION_TONE[c.action] || "",
+              rejected: c.admissible === false,
+              why: (c.validation_problems || [])[0] || "failed validation",
+            });
+          }
+        }
+        // The long lane's overview mirrors the swing strip twice over: the
+        // seats the committee spent today, then the selected book itself —
+        // the ranked names the selector put on screen, each with the decision
+        // that stands for it. Without the second strip the overview showed
+        // seats only, and a day with no seats showed nothing selected at all.
+        const picks = [];
+        if (LANE === "long") {
+          const seated = new Set(rows.map((r) => r.tk));
+          for (const d of ((LH && LH.decisions) || []).slice(0, 14)) {
+            if (seated.has(d.ticker)) continue;
+            picks.push({
+              tk: d.ticker,
+              fam: DRIVER_LABEL[d.primary_driver] || "",
+              // Kept apart from the driver label so the state can carry its own
+              // tone: it was rendered inside one grey span, which left the
+              // funnel's key vocabulary uncoloured on the landing page alone.
+              state: d.state || "",
+              verdict: d.action || "pending",
+              tone: ACTION_TONE[d.action] || "",
+            });
+          }
+        }
+        if (!rows.length && !picks.length) return;
+        const emit = (title, list) => {
+          if (!list.length) return;
+          box.appendChild(el("div", "ov-title", title));
+          const grid = el("div", "ov-grid");
+          for (const r of list) {
+            const it = el("div", "ov-item");
+            it.appendChild(el("span", "tk", r.tk));
+            if (r.fam) it.appendChild(el("span", "fam", r.fam));
+            if (r.state) {
+              if (r.fam) it.appendChild(el("span", "kind-sep", "·"));
+              it.appendChild(stateEl(r.state));
+            }
+            const cls = r.tone ? r.tone.replace("d-", "")
+              : (["BUY", "SELL", "HOLD"].includes(r.verdict) ? r.verdict : "pending");
+            it.appendChild(el("span", "verdict " + cls, r.verdict));
+            if (r.rejected) {
+              // The verdict stays legible and keeps its own tone; the strike
+              // records that the policy refused it. Hiding either half would
+              // misreport the disagreement as agreement.
+              it.classList.add("rejected");
+              it.appendChild(el("span", "ov-flag", "rejected"));
+              it.title = r.why;
+            }
+            // #/lane is the event lane's decision log; a long-horizon seat is
+            // only auditable on its own page, where the row expands to the
+            // committee transcript.
+            it.addEventListener("click", () => {
+              location.hash = LANE === "swing" ? "#/lane" : "#/long-horizon";
+            });
+            grid.appendChild(it);
+          }
+          box.appendChild(grid);
+        };
+        if (LANE === "swing") {
+          emit("Today's seats · committee verdicts", rows);
+          renderSelectorQueue(box);
+        } else {
+          emit(`Today's seats · ${rows.length} of 10 spent · the rest wait for new information`,
+               rows);
+          emit("Selected book · ranked decisions", picks);
+        }
+      }
+
+      /* Queue: everything the selector found eligible today, capacity or
+         not. Collapsed by default — it's for picking a name to hand-run
+         through the committee, not for the landing view.
+         family_intensity_percentile is a rank *within its own family's
+         cohort that day* — earnings_event routinely has 100+ members while
+         news_shock/revision_shock have a handful, so sorting all families
+         on one shared percentile scale buries the small families under the
+         big one's tail. Grouped by family, ranked within it, is the
+         comparison the number actually supports. */
+      function renderSelectorQueue(box) {
+        const eligible = (SELECTOR && SELECTOR.eligible_events) || [];
+        if (!eligible.length) return;
+        const byFamily = new Map();
+        for (const e of eligible) {
+          const fam = e.primary_family || "other";
+          if (!byFamily.has(fam)) byFamily.set(fam, []);
+          byFamily.get(fam).push(e);
+        }
+        const det = document.createElement("details");
+        det.className = "ov-queue";
+        det.appendChild(el("summary", null, `Queue · ${eligible.length} eligible, by family`));
+        for (const [fam, list] of byFamily) {
+          list.sort((a, b) => (b.family_intensity_percentile || 0) - (a.family_intensity_percentile || 0));
+          det.appendChild(el("div", "ov-title", FAMILY_LABEL[fam] || fam));
+          const grid = el("div", "ov-grid");
+          list.slice(0, 20).forEach((e, i) => {
+            const it = el("div", "ov-item queued");
+            it.appendChild(el("span", "rank", String(i + 1)));
+            it.appendChild(el("span", "tk", e.ticker));
+            it.appendChild(el("span", "verdict " + (e.selected ? "picked" : "queued"),
+              e.selected ? "seated" : "waiting"));
+            grid.appendChild(it);
+          });
+          det.appendChild(grid);
+        }
+        box.appendChild(det);
+      }
+
+      /* Lane chrome: labels and ledes that name the current lane. Structure
+         never changes; only what fills it. */
+      function applyLaneChrome() {
+        document.body.dataset.lane = LANE;
+        $("lane-switch").dataset.lane = LANE;
+        for (const seg of document.querySelectorAll("#lane-switch .seg"))
+          seg.classList.toggle("on", seg.dataset.lane === LANE);
+        $("brand-lane").textContent = LANE === "swing" ? "SWING" : "LONG-TERM";
+        const lhLink = document.querySelector('.nav-links a[href="#/long-horizon"]');
+        if (lhLink) lhLink.textContent = LANE === "swing" ? "Shadow ledger" : "Long horizon";
+        if (LANE === "swing") {
+          $("lh-title").textContent = "From a tracked ad-hoc pick to a filled shadow entry.";
+          $("lh-lede").textContent =
+            "The ad-hoc shadow ledger: tracked picks only, checked once daily against a live quote, no caps and no queue — separate from the real lane's book.";
+          $("events-lede").textContent =
+            "Events selected by the AV event selector, in seat order. Every seat is auditable: trigger, lineage, and committee state.";
+          $("committee-lede").textContent =
+            "Ad-hoc runs here use the swing committee: packet-fed from today's cache, gate-checked, a 3-5 day entry verdict. Switch to Long-Term for the months-horizon committee.";
+          $("lane-note").textContent =
+            "Swing committee decisions, shadow positions. Click a row for the full committee transcript, trade plan and safety-gate ruling.";
+        } else {
+          $("lh-title").textContent = "A company changes before its price does.";
+          $("lh-lede").textContent =
+            "Fundamental inflection, persistent revisions, quality and valuation gates — evaluated over 63 and 126 trading days. Point-in-time throughout.";
+          $("events-lede").textContent =
+            "The selected book, ranked. Each card is one name's standing decision; a same-day state change rides along on the card.";
+          $("committee-lede").textContent =
+            "A full multi-agent analysis for any US ticker, by the months-horizon committee. Same-day results are cached; a fresh run takes a few minutes.";
+          $("lane-note").textContent =
+            "Long-horizon decisions, mechanical baseline. INITIATE requires invalidation conditions, a belief gap and a next information date.";
+        }
+      }
+
+      function switchLane(target) {
+        LANE = target || (LANE === "swing" ? "long" : "swing");
+        localStorage.setItem("v3lane", LANE);
+        renderLaneViews();
+        loadLongHorizon();
+        loadPositions();
+        loadReview();
+        loadLane();
+      }
+
+      /* Long-lane adapters: same renderers, long content. */
+      function longHorizonFunnel(data) {
+        if (!data || !data.available) return { available: false };
+        const s = data.summary || {};
+        const counts = data.state_counts || {};
+        return {
+          available: true,
+          long_horizon: true,
+          universe_size: s.universe || 0,
+          counts: {
+            eligible: counts.ELIGIBLE || 0,
+            cooldown_suppressed: (counts.BUILDING || 0) + (counts.WATCH || 0),
+            hard_gate_rejected: counts.REJECTED || 0,
+            selected: s.committee_reviewed || 0,
+          },
+        };
+      }
+      function longHorizonFamilies(data) {
+        if (!data || !data.available) return { available: false };
+        const fam = {};
+        for (const d of data.decisions || []) {
+          const f = DRIVER_FAMILY[d.primary_driver] || "revision_shock";
+          fam[f] = (fam[f] || 0) + 1;
+        }
+        return {
+          available: true,
+          family_summary: Object.fromEntries(
+            Object.entries(fam).map(([k, v]) => [k, { eligible: v, selected: v }])
+          ),
+        };
+      }
+      /* Long lane events: the same seat cards as the swing lane, one per
+         ranked decision in the selected book — the long analog of "what the
+         selector seated today". A same-day state transition rides along on
+         the card and in the panel; the raw churn stays on the book page. */
+      function renderLongEvents(data) {
+        const box = $("events-body");
+        box.innerHTML = "";
+        if (!data || !data.available) {
+          box.appendChild(el("span", "empty",
+            "Long-horizon lane has not produced a run yet. It fires on weekday evenings."));
+          return;
+        }
+        const rows = (data.decisions || []).slice(0, 20);
+        if (!rows.length) {
+          box.appendChild(el("span", "empty",
+            "No ranked decisions yet. The book fills after the first full run."));
+          return;
+        }
+        const transByTicker = {};
+        for (const t of data.transitions || [])
+          if (!transByTicker[t.ticker]) transByTicker[t.ticker] = t;
+        rows.forEach((dec, i) => {
+          const t = transByTicker[dec.ticker];
+          const row = el("div", "event-row");
+          row.tabIndex = 0;
+          const left = el("div");
+          left.appendChild(el("div", "idx", String(i + 1).padStart(2, "0")));
+          left.appendChild(el("div", "tk", dec.ticker));
+          left.appendChild(el("div", "fam",
+            [DRIVER_LABEL[dec.primary_driver] || dec.primary_driver, dec.state]
+              .filter(Boolean).join(" · ")));
+          if (t) {
+            const wrap = el("div", "label");
+            wrap.appendChild(transitionEl(t.prior_state, t.new_state));
+            left.appendChild(wrap);
+          }
+          // The why, in at most two sentences. Thesis first: it names the
+          // driver and valuation per company, while belief_gap is one template
+          // sentence that only varies by the breadth number — a page of it
+          // reads as the same card twenty times. Committee theses can run a
+          // full paragraph (SSD), so clamp to the first two sentences; the
+          // full text stays in the expanded panel.
+          const whyRaw = dec.thesis || dec.belief_gap || dec.market_expectation || "";
+          const whyParts = String(whyRaw).split(/\.\s+(?=[A-Z($])/).filter(Boolean);
+          let why = whyParts.slice(0, 2).join(". ");
+          if (why && !/[.!?]$/.test(why)) why += ".";
+          const mid = el("div", "desc", why);
+          const side = el("div", "side");
+          side.appendChild(el("span", "label", "Committee"));
+          if (dec.source === "committee" && dec.action) {
+            side.appendChild(el("span", (ACTION_TONE[dec.action] || "") + " mono", dec.action));
+          } else if (dec.action) {
+            side.appendChild(el("span", (ACTION_TONE[dec.action] || "") + " mono", dec.action + " · baseline"));
+          } else {
+            side.appendChild(el("span", "empty", "pending"));
+          }
+          const score = Math.max(0, Math.min(5, dec.priority_score || 0));
+          const inten = el("div", "intensity");
+          inten.appendChild(el("span", "label", `Review priority ${score.toFixed(1)} of 5`));
+          const track = el("div", "track");
+          const fill = el("div", "fill");
+          track.appendChild(fill);
+          inten.appendChild(track);
+          side.appendChild(inten);
+          side.appendChild(el("span", "label",
+            "Seat · " + (dec.seat ? (SEAT_LABEL[dec.seat] || dec.seat) : "ranking only")));
+          row.appendChild(left); row.appendChild(mid); row.appendChild(side);
+          row.appendChild(el("span", "open-cue", "Open analysis →"));
+          const openIt = () => openLongEventPanel(dec, t);
+          row.addEventListener("click", openIt);
+          row.addEventListener("keydown", (ev2) => { if (ev2.key === "Enter") openIt(); });
+          box.appendChild(row);
+          requestAnimationFrame(() => { fill.style.transform = "scaleX(" + Math.max(0.03, score / 5) + ")"; });
+        });
+      }
+
+      /* The long lane's counterpart to openEventPanel: same panel, same
+         transcript renderer. A committee transcript exists only for reviewed
+         names; everything else shows the mechanical decision it does have. */
+      async function openLongEventPanel(dec, t) {
+        $("panel-ticker").textContent = dec.ticker;
+        $("panel-meta").textContent =
+          [DRIVER_LABEL[dec.primary_driver] || dec.primary_driver, dec.state, dec.as_of_date]
+            .filter(Boolean).join(" · ");
+        const body = $("panel-body");
+        body.innerHTML = "";
+        const facts = el("div", "trip-grid");
+        facts.appendChild(factEl("State", dec.state || "—"));
+        facts.appendChild(factEl("Driver", dec.primary_driver
+          ? (DRIVER_LABEL[dec.primary_driver] || dec.primary_driver) : "—"));
+        facts.appendChild(factEl("Seat", dec.seat ? (SEAT_LABEL[dec.seat] || dec.seat) : "—"));
+        facts.appendChild(factEl("Priority",
+          dec.priority_score != null ? Number(dec.priority_score).toFixed(1) + " of 5" : "—"));
+        if (t) {
+          facts.appendChild(factEl("Today's transition", "", transitionEl(t.prior_state, t.new_state)));
+        }
+        body.appendChild(facts);
+        if (t && t.transition_reason) body.appendChild(el("p", null, t.transition_reason));
+        body.appendChild(el("div", "loadwait", "loading committee transcript…"));
+        $("panel").classList.add("open");
+        $("panel-backdrop").classList.add("open");
+        let row = null;
+        try {
+          row = await getJSON(`${API_LH}/transcript/${dec.ticker}/${dec.as_of_date}`);
+        } catch (e) { /* no transcript for this name/date */ }
+        const lw = body.querySelector(".loadwait");
+        if (lw) lw.remove();
+        const act = (row && row.action) || (dec && dec.action) || "";
+        if (act) {
+          const head = el("div", "decision-hero");
+          const word = el("div", "decision-word " + (ACTION_TONE[act] || "").replace("d-", ""), act);
+          word.style.fontSize = "44px";
+          head.appendChild(word);
+          head.appendChild(el("div", "decision-underline"));
+          body.appendChild(head);
+        }
+        if (row && row.final_state) {
+          body.appendChild(buildTranscript(row.final_state));
+          return;
+        }
+        if (dec) {
+          const grid = el("div", "trip-grid");
+          for (const [label, value] of [
+            ["Thesis", dec.thesis], ["Belief gap", dec.belief_gap],
+            ["Market expectation", dec.market_expectation],
+            ["Invalidation", (dec.invalidation_conditions || []).join("; ")],
+            ["Evidence", (dec.evidence_ids || []).join(", ")],
+            ["Review trigger", dec.review_trigger],
+          ]) if (value) grid.appendChild(factEl(label, value));
+          body.appendChild(grid);
+          body.appendChild(el("p", "empty", dec.source === "committee"
+            ? "Committee decision; transcript not recorded for this date."
+            : "Mechanical baseline decision. The committee spends seats on change only, and has not reviewed this name."));
+        } else {
+          body.appendChild(el("p", "empty",
+            "State-machine transition only: no decision row for this name yet."));
+        }
+      }
+      /* Ad-hoc shadow ledger: a tracked committee pick, watched, filled and
+         exited outside the real lane's caps and queue. Replaces the old
+         zone-paper-fills view — that book stopped receiving new entries once
+         crossings were routed to the real lane's own gate (2026-08 refactor);
+         this one is what is actually live now. */
+      function renderEntryLayer(box) {
+        box.innerHTML = "";
+        const ledger = ADHOC_SHADOW;
+        if (!ledger) {
+          box.appendChild(el("span", "empty",
+            "Could not reach the ad-hoc shadow ledger API — reload or press SYNC."));
+          return;
+        }
+        const watching = Object.entries(ledger.watching || {});
+        const open = Object.entries(ledger.open || {});
+        const closed = ledger.closed || [];
+
+        const line = el("div", "statusline");
+        line.appendChild(statusItem("Activation", "ad-hoc, opt-in (track this pick)"));
+        line.appendChild(statusItem("Caps", "none — separate from the real lane's caps and queue"));
+        line.appendChild(statusItem("Stop", "committee's own plan stop, no disaster-stop overlay"));
+        line.appendChild(statusItem("Cadence", "once daily, ~15:45 ET"));
+        line.appendChild(statusItem("Last check",
+          ledger.last_check_at ? ledger.last_check_at.slice(0, 16).replace("T", " ") : "never"));
+        box.appendChild(line);
+
+        if (!watching.length && !open.length && !closed.length) {
+          box.appendChild(el("span", "empty",
+            "Nothing tracked yet. Check “Track this pick” on a swing ad-hoc run to add one."));
+          return;
+        }
+
+        if (watching.length) {
+          box.appendChild(el("div", "ov-title", "Watching · zone not yet entered"));
+          const wrap = el("div", "tablewrap");
+          const table = document.createElement("table");
+          table.innerHTML = "<thead><tr><th>ticker</th><th>entry zone</th><th>stop</th><th>target</th><th>added</th></tr></thead>";
+          const tb = document.createElement("tbody");
+          for (const [ticker, z] of watching) {
+            const tr = document.createElement("tr");
+            [
+              ticker,
+              `${Number(z.entry_low).toFixed(2)} – ${Number(z.entry_high).toFixed(2)}`,
+              z.stop != null ? Number(z.stop).toFixed(2) : "—",
+              z.target != null ? Number(z.target).toFixed(2) : "—",
+              String(z.added_at || "").slice(0, 16).replace("T", " "),
+            ].forEach((c) => { const td = el("td"); td.textContent = c; tr.appendChild(td); });
+            tb.appendChild(tr);
+          }
+          table.appendChild(tb); wrap.appendChild(table); box.appendChild(wrap);
+        }
+
+        const zopen = open.map(([ticker, p]) => ({ ticker, ...p }));
+        const zclosed = closed.map((p) => ({ ...p }));
+        if (zopen.length || zclosed.length) {
+          box.appendChild(el("div", "ov-title",
+            "Shadow entries · conditional paper fills ($2000 each) · separate from the real book"));
+          const wrap = el("div", "tablewrap");
+          const table = document.createElement("table");
+          table.innerHTML = "<thead><tr><th>ticker</th><th>filled</th><th>mark</th><th>p&l</th><th>stop</th><th>target</th><th>status</th></tr></thead>";
+          const tb = document.createElement("tbody");
+          const zrow = (p, status) => {
+            const tr = document.createElement("tr");
+            const mark = p.exit_price != null ? p.exit_price : p.mark;
+            const pnl = mark && p.fill_price ? (mark / p.fill_price - 1) * 100 : null;
+            const cells = [
+              p.ticker,
+              Number(p.fill_price).toFixed(2) + " · " + String(p.opened_at || "").slice(11, 16),
+              mark != null ? Number(mark).toFixed(2) : "—",
+              pnl != null ? (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + "%" : "—",
+              p.stop != null ? Number(p.stop).toFixed(2) : "—",
+              p.target != null ? Number(p.target).toFixed(2) : "—",
+              status,
+            ];
+            cells.forEach((c, idx) => {
+              // index 3 is the P&L column: the one number here that has a sign.
+              const td = el("td", idx === 3 && pnl != null ? "num " + sentiment(pnl) : null);
+              td.textContent = c;
+              tr.appendChild(td);
+            });
+            tb.appendChild(tr);
+          };
+          for (const p of zopen) zrow(p, p.pending_exit ? "open · exit pending next check" : "open · watching stop/target");
+          for (const p of zclosed) zrow(p, "closed · " + (p.exit_reason || ""));
+          table.appendChild(tb); wrap.appendChild(table); box.appendChild(wrap);
+
+          const notional = 2000;
+          const realized = zclosed.reduce((a, p) => a + notional * (p.pnl_pct || 0), 0);
+          const unreal = zopen.reduce((a, p) => a + (p.mark && p.fill_price
+            ? notional * (p.mark / p.fill_price - 1) : 0), 0);
+          const roll = el("div", "trip-grid");
+          roll.style.margin = "12px 0 0";
+          for (const [k, v, val] of [
+            ["Shadow realized", (realized >= 0 ? "+$" : "-$") + Math.abs(realized).toFixed(2), realized],
+            ["Shadow unrealized", (unreal >= 0 ? "+$" : "-$") + Math.abs(unreal).toFixed(2), unreal],
+            ["Closed", String(zclosed.length), null],
+            ["Open", `${zopen.length} · $${(zopen.length * notional).toLocaleString()} at risk`, null],
+          ]) {
+            const f = el("div", "fact");
+            f.appendChild(el("div", "k", k));
+            const vEl = el("div", "v", v);
+            if (val !== null) vEl.classList.add(sentiment(val));
+            f.appendChild(vEl);
+            roll.appendChild(f);
+          }
+          box.appendChild(roll);
+        }
+      }
+
+      function renderSystem(sel, report) {
+        const log = $("syslog");
+        log.innerHTML = "";
+        const row = (t, c, msg, ok = true) => {
+          const r = el("div", "row");
+          r.appendChild(el("span", "t", t));
+          r.appendChild(el("span", "c " + (ok ? "ok" : "warnrow"), c));
+          r.appendChild(el("span", null, msg));
+          log.appendChild(r);
+        };
+        const now = new Date().toISOString().slice(0, 16).replace("T", " ");
+        if (sel && sel.available) {
+          row(sel.generated_at ? sel.generated_at.slice(0, 16).replace("T", " ") : now, "selector",
+            `${sel.run_id || ""} · rerun ${String(sel.rerun_hash || "").slice(0, 12)} · universe ${String(sel.universe_hash || "").slice(0, 12)}`,
+            sel.status !== "degraded");
+          const c = sel.counts || {};
+          row(sel.selector_date || "", "gates",
+            `eligible ${c.eligible ?? 0} · cooldown ${c.cooldown_suppressed ?? 0} · gate-rejected ${c.hard_gate_rejected ?? 0} · data-unavailable ${c.data_unavailable ?? 0}`);
+          const dq = sel.data_unavailable_reasons || {};
+          const dqTop = Object.entries(dq).slice(0, 3).map(([k, v]) => `${k}:${v}`).join(" · ") || "none";
+          row(sel.selector_date || "", "coverage", dqTop, (dq.stale_cache || 0) === 0);
+          $("gate-a").textContent = `seat utilization ${Math.round(((sel.operational_status || {}).seat_utilization || 0) * 100)}% · artifact complete · replay hash ${String(sel.rerun_hash || "").slice(0, 8)}`;
+        } else {
+          row(now, "selector", "no artifact for this session; awaiting first av-mode run", false);
+        }
+        if (report && report.available) {
+          const dc = report.v3_decision_counts || {};
+          row((report.generated_at || "").slice(0, 16).replace("T", " ") || now, "lane",
+            `daily report ${report.date || ""} · mode ${report.v3_selector_mode || "v1"} · decisions ${(dc.BUY || 0) + (dc.SELL || 0) + (dc.HOLD || 0) + (dc.no_decision || 0)}`);
+        } else {
+          row(now, "lane", "no daily report yet", false);
+        }
+        row(now, "execution", "observation window · BUY blocked (av_selector_observation_window) · SELL active");
+      }
+
+      /* ── trade review (paper book) ── */
+      function statusLineKpis(st, epoch) {
+        const line = el("div", "statusline");
+        /* Say which account these are. The trade log is append-only across
+           resets, so this block used to sum two of them: -$712.70 over 8 trades
+           starting 2026-07-02, under a heading for an account opened 07-28. A
+           small number with a stated scope beats a large one with none. */
+        if (epoch) {
+          const note = el("div", "pricesrc stale");
+          note.style.marginBottom = "6px";
+          note.textContent = `this account only · opened ${epoch}`;
+          line.appendChild(note);
+        }
+        const items = [
+          ["Realized P&L", fmtUsd(st.realized_pnl ?? 0) + " · " + fmtPct((st.realized_pnl ?? 0) / 10000)],
+          ["Win rate", st.win_rate != null ? (st.win_rate * 100).toFixed(0) + "% of " + (st.closed_trades ?? 0) : "—"],
+          ["Best / worst", st.best_pnl != null ? `${fmtUsd(st.best_pnl)} / ${fmtUsd(st.worst_pnl)}` : "—"],
+          ["Avg hold", st.avg_hold_days != null ? st.avg_hold_days + "d" + (st.avg_capture_ratio != null ? " · capture " + (st.avg_capture_ratio * 100).toFixed(0) + "%" : "") : "—"],
+          ["Open positions", String(st.open_positions ?? 0)],
+        ];
+        for (const [k, v] of items) {
+          const it = statusItem(k, v);
+          if (k === "Realized P&L") it.querySelector(".v").classList.add(sentiment(st.realized_pnl ?? 0));
+          line.appendChild(it);
+        }
+        return line;
+      }
+      function pnlChart(cum) {
+        const W = 900, H = 210, padL = 52, padR = 16, padT = 14, padB = 30;
+        const xs = cum.length;
+        const innerW = W - padL - padR, innerH = H - padT - padB;
+        const values = cum.map((c) => c.cumulative_pnl);
+        const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
+        const span = hi - lo || 1;
+        const X = (i) => padL + (xs === 1 ? innerW / 2 : (i / (xs - 1)) * innerW);
+        const Y = (v) => padT + (1 - (v - lo) / span) * innerH;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+        svg.setAttribute("width", "100%");
+        const mk = (tag, attrs) => {
+          const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+          return n;
+        };
+        const dark = document.documentElement.dataset.theme === "dark";
+        const gridColor = dark ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.12)";
+        for (const v of [0, lo, hi]) {
+          const y = Y(v);
+          svg.appendChild(mk("line", { x1: padL, x2: W - padR, y1: y, y2: y, stroke: gridColor, "stroke-dasharray": v === 0 ? "0" : "3 4" }));
+          const t = mk("text", { x: padL - 6, y: y + 3, "text-anchor": "end" });
+          t.textContent = "$" + Math.round(v);
+          svg.appendChild(t);
+        }
+        const barW = Math.min(26, innerW / xs / 2.2);
+        const buyFill = dark ? "rgba(77,158,110,0.4)" : "rgba(22,101,52,0.28)";
+        const sellFill = dark ? "rgba(194,91,91,0.4)" : "rgba(153,27,27,0.24)";
+        cum.forEach((c, i) => {
+          const pnl = c.pnl;
+          const h = Math.abs(Y(pnl) - Y(0));
+          svg.appendChild(mk("rect", {
+            x: X(i) - barW / 2,
+            y: pnl >= 0 ? Y(pnl) : Y(0),
+            width: barW,
+            height: Math.max(1.5, h),
+            fill: pnl >= 0 ? buyFill : sellFill,
+          }));
+        });
+        const path = cum.map((c, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(c.cumulative_pnl).toFixed(1)).join(" ");
+        svg.appendChild(mk("path", { d: path, class: "chart-line draw" }));
+        cum.forEach((c, i) => {
+          svg.appendChild(mk("circle", { cx: X(i), cy: Y(c.cumulative_pnl), r: 2.4, class: "chart-dot" }));
+          const t = mk("text", { x: X(i), y: H - 10, "text-anchor": "middle" });
+          t.textContent = c.ticker;
+          svg.appendChild(t);
+        });
+        return svg;
+      }
+      async function openCommitteeDrawer(container, ticker, date, btn) {
+        if (container.dataset.loaded) {
+          container.style.display = container.style.display === "none" ? "block" : "none";
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const row = await getJSON(`${API}/decisions/${ticker}/${date}`);
+          container.dataset.loaded = "1";
+          const word = el("div", "decision-word " + (row.decision || "no_decision"), row.decision || "no_decision");
+          word.style.fontSize = "30px";
+          container.appendChild(word);
+          container.appendChild(buildTranscript(row.final_state || {}));
+        } catch (e) {
+          container.appendChild(el("div", "empty", "transcript unavailable · " + e.message));
+        } finally {
+          btn.disabled = false;
+        }
+      }
+      function tripCard(t) {
+        const card = el("div", "trip");
+        const head = el("div", "trip-head");
+        head.appendChild(el("span", "tk", t.ticker || "?"));
+        head.appendChild(el("span", "dates", `${t.entry_date || "?"} → ${t.exit_date || "?"} · ${t.hold_days ?? "?"}d · ${t.quantity ?? "?"} sh`));
+        head.appendChild(el("span", "spacer"));
+        const trig = t.exit_trigger === "hard_stop"
+          ? el("span", "tag sell", "hard stop")
+          : t.exit_trigger === "v3_tradingagents_sell"
+            ? el("span", "tag obs", "committee sell")
+            : el("span", "tag", (t.exit_trigger || "exit"));
+        head.appendChild(trig);
+        if (t.realized_pnl !== null && t.realized_pnl !== undefined) {
+          head.appendChild(el("span", "pnl " + sentiment(t.realized_pnl),
+            `${fmtUsd(t.realized_pnl)} · ${fmtPct(t.realized_return ?? 0)}`));
+        }
+        const body = el("div", "trip-body");
+        const grid = el("div", "trip-grid");
+        grid.appendChild(factEl("Entry fill", t.entry_fill != null ? "$" + t.entry_fill.toFixed(2) : "—"));
+        grid.appendChild(factEl("Exit fill", t.exit_fill != null ? "$" + t.exit_fill.toFixed(2) : "—"));
+        grid.appendChild(factEl("Notional", t.notional != null ? "$" + t.notional.toFixed(0) : "—"));
+        const ec = t.entry_context || {};
+        if (ec.stop_price != null) grid.appendChild(factEl("Stop", "$" + Number(ec.stop_price).toFixed(2)));
+        if (ec.rank != null) grid.appendChild(factEl("Selector rank", "#" + ec.rank));
+        if (ec.score != null) grid.appendChild(factEl("Score", Number(ec.score).toFixed(1)));
+        if (ec.setup_family) grid.appendChild(factEl("Setup", ec.setup_family));
+        if (t.max_price_during_hold != null) grid.appendChild(factEl("Peak price", "$" + t.max_price_during_hold.toFixed(2)));
+        body.appendChild(grid);
+        if (t.peak_return_during_hold != null && t.exit_capture_ratio != null) {
+          const cb = el("div", "capturebar");
+          const lbl = el("div", "lbl");
+          lbl.appendChild(el("span", null, `peak during hold ${fmtPct(t.peak_return_during_hold)}`));
+          lbl.appendChild(el("span", null, `capture ${(t.exit_capture_ratio * 100).toFixed(1)}%`));
+          cb.appendChild(lbl);
+          const track = el("div", "track");
+          const fill = el("div", "fill");
+          fill.style.width = Math.max(2, Math.min(100, t.exit_capture_ratio * 100)) + "%";
+          track.appendChild(fill);
+          cb.appendChild(track);
+          body.appendChild(cb);
+        }
+        if (t.exit_reason) {
+          const er = el("div", "exit-reason");
+          er.appendChild(el("strong", null, "Exit review: "));
+          er.appendChild(document.createTextNode(t.exit_reason));
+          body.appendChild(er);
+        }
+        const btnrow = el("div");
+        const entryDate = ec.v3_ta_decision_date || t.entry_date;
+        if (entryDate) {
+          const b = el("button", "linkbtn", `Committee at entry (${entryDate})`);
+          b.type = "button";
+          const drawer = el("div", "drawer");
+          b.addEventListener("click", () => openCommitteeDrawer(drawer, t.ticker, entryDate, b));
+          btnrow.appendChild(b);
+          btnrow.appendChild(drawer);
+        }
+        if (t.exit_decision_date) {
+          const b2 = el("button", "linkbtn", `Committee at exit (${t.exit_decision_date})`);
+          b2.type = "button";
+          b2.style.marginLeft = "10px";
+          const drawer2 = el("div", "drawer");
+          b2.addEventListener("click", () => openCommitteeDrawer(drawer2, t.ticker, t.exit_decision_date, b2));
+          btnrow.appendChild(b2);
+          btnrow.appendChild(drawer2);
+        }
+        body.appendChild(btnrow);
+        head.addEventListener("click", (ev) => {
+          if (ev.target.closest("button")) return;
+          card.classList.toggle("open");
+        });
+        card.appendChild(head);
+        card.appendChild(body);
+        return card;
+      }
+      /* ── long-horizon lane ── */
+      // Cheap is favourable for a buyer, extreme is not. UNKNOWN is neither —
+      // it is the screen saying it could not price the company, which must not
+      // read like a neutral finding.
+      const VALUATION_TONE = {
+        CHEAP: "d-BUY", FAIR: "d-HOLD", FULL: "d-WARN",
+        EXTREME: "d-SELL", UNKNOWN: "d-ERR",
+      };
+      const FRAGILITY_TONE = { LOW: "d-BUY", MEDIUM: "d-HOLD", HIGH: "d-SELL" };
+      const ACTION_TONE = {
+        INITIATE: "d-BUY", ADD: "d-BUY", HOLD: "d-HOLD",
+        TRIM_VALUATION: "d-SELL", TRIM_THESIS: "d-SELL", EXIT_INVALIDATED: "d-SELL",
+        WATCH: "d-HOLD", REJECT: "d-SELL",
+      };
+      /* The state machine is this lane's most consequential vocabulary and it
+         rendered as plain grey text, so ELIGIBLE and REJECTED scanned alike.
+         HELD is deliberately not "good": it is a position, and whether that is
+         good is the unrealized column's job, not the state's. */
+      const STATE_TONE = {
+        ELIGIBLE: "d-BUY", HELD: "d-OBS", WEAKENING: "d-WARN",
+        BUILDING: "d-HOLD", WATCH: "d-HOLD", UNSEEN: "d-ERR", REJECTED: "d-SELL",
+      };
+      const stateEl = (state) =>
+        el("span", STATE_TONE[String(state || "").toUpperCase()] || "d-ERR",
+           state || "?");
+
+      /* `A → B` as three nodes so each state keeps its own tone; one string
+         would have to pick a single colour for a sentence with two subjects. */
+      const transitionEl = (prior, next) => {
+        const box = el("span", "transition");
+        box.appendChild(stateEl(prior));
+        box.appendChild(el("span", "kind-sep", " → "));
+        box.appendChild(stateEl(next));
+        return box;
+      };
+
+      function lhSummary(s, counts) {
+        const grid = el("div", "trip-grid");
+        grid.style.margin = "0 0 24px";
+        /* Counts take the tone of the state they count, so the funnel reads at a
+           glance. Universe, reviews and transitions are volumes, not verdicts —
+           a big number there is neither good nor bad, so they stay neutral. */
+        const pairs = [
+          ["Universe", fmtInt(s.universe), null],
+          ["Eligible", fmtInt(s.eligible), "ELIGIBLE"],
+          ["Held", fmtInt(s.held), "HELD"],
+          ["Weakening", fmtInt(s.weakening), "WEAKENING"],
+          ["Committee reviewed", fmtInt(s.committee_reviewed), null],
+          ["Transitions", fmtInt(s.transitions_recorded), null],
+        ];
+        for (const [k, v, state] of pairs) {
+          const f = el("div", "fact");
+          f.appendChild(el("div", "k", k));
+          const val = el("div", "v", String(v));
+          if (state) val.classList.add(STATE_TONE[state]);
+          f.appendChild(val);
+          grid.appendChild(f);
+        }
+        return grid;
+      }
+
+      function lhDetail(d) {
+        const box = el("div");
+        const grid = el("div", "trip-grid");
+        for (const [k, v] of [
+          ["Primary driver", d.primary_driver || "—"],
+          ["Valuation", d.valuation_state || "—"],
+          ["Fragility", d.thesis_fragility || "—"],
+          ["Horizon", d.expected_horizon_days ? d.expected_horizon_days + "d" : "—"],
+          ["Analysts", d.analyst_count ? Math.round(d.analyst_count) : "—"],
+          ["Source", d.source || "mechanical"],
+        ]) {
+          const f = el("div", "fact");
+          f.appendChild(el("div", "k", k));
+          f.appendChild(el("div", "v", String(v)));
+          grid.appendChild(f);
+        }
+        box.appendChild(grid);
+        if (d.thesis) {
+          box.appendChild(el("div", "label", "Thesis"));
+          box.appendChild(el("div", "exit-reason", d.thesis));
+        }
+        if (d.belief_gap) {
+          box.appendChild(el("div", "label", "Belief gap"));
+          box.appendChild(el("div", "exit-reason", d.belief_gap));
+        }
+        if ((d.invalidation_conditions || []).length) {
+          box.appendChild(el("div", "label", "What would prove this wrong"));
+          for (const c of d.invalidation_conditions) {
+            box.appendChild(el("div", "empty", "· " + c));
+          }
+        }
+        if ((d.validation_problems || []).length) {
+          box.appendChild(el("div", "label", "Not admissible"));
+          for (const c of d.validation_problems) box.appendChild(el("div", "empty", "· " + c));
+        }
+        // The chain behind the verdict. Keyed on whether a seat was spent on
+        // this name, not on whether the committee won: SSD's row reads
+        // "mechanical" precisely because its committee answer was rejected,
+        // and that is the reasoning a reader most wants to read.
+        const seated = ((LH && LH.committee) || []).some((c) => c.ticker === d.ticker);
+        if (d.source === "committee" || seated) {
+          const slot = el("div");
+          slot.appendChild(el("div", "label", "How the committee got there"));
+          const wait = el("div", "loadwait", "loading transcript…");
+          slot.appendChild(wait);
+          box.appendChild(slot);
+          getJSON(`${API_LH}/transcript/${encodeURIComponent(d.ticker)}/${d.as_of_date}`)
+            .then((row) => {
+              wait.remove();
+              slot.appendChild(buildTranscript(row.final_state || {}));
+            })
+            .catch(() => {
+              wait.textContent =
+                "No transcript stored for this decision. Sessions before the "
+                + "transcript was persisted kept only the verdict.";
+              wait.className = "empty";
+            });
+        }
+        return box;
+      }
+
+      function lhRow(tbody, d) {
+        const tr = el("tr", "rowbtn");
+        const tk = el("td"); tk.appendChild(el("strong", null, d.ticker || "")); tr.appendChild(tk);
+        const ac = el("td");
+        ac.appendChild(el("span", ACTION_TONE[d.action] || "", d.action || ""));
+        tr.appendChild(ac);
+        tr.appendChild(el("td", null, d.state || ""));
+        tr.appendChild(el("td", "num", (d.priority_score ?? 0).toFixed(2)));
+        tr.appendChild(el("td", null, d.valuation_state || "—"));
+        tr.appendChild(el("td", null, d.thesis_fragility || "—"));
+        tr.appendChild(el("td", "num", d.expected_horizon_days ? d.expected_horizon_days + "d" : "—"));
+        tbody.appendChild(tr);
+        let expandTr = null;
+        tr.addEventListener("click", () => {
+          if (expandTr) {
+            expandTr.style.display = expandTr.style.display === "none" ? "" : "none";
+            return;
+          }
+          expandTr = el("tr", "expand-row");
+          const td = el("td");
+          td.colSpan = 7;
+          td.appendChild(lhDetail(d));
+          expandTr.appendChild(td);
+          tr.after(expandTr);
+        });
+      }
+
+      async function loadLongHorizon() {
+        const box = $("lh-body");
+        if (LANE === "swing") {
+          renderEntryLayer(box);
+          return;
+        }
+        try {
+          const data = await getJSON(`${API_LH}/dashboard?limit=40`);
+          box.innerHTML = "";
+          if (!data.available) {
+            box.appendChild(el("span", "empty", data.fetch_failed
+              ? "Could not reach the long-horizon API. This is a page problem, not an empty lane — reload or press SYNC."
+              : "Long-horizon lane has not produced a run yet. It fires on weekday evenings."));
+            return;
+          }
+          box.appendChild(lhSummary(data.summary || {}, data.state_counts || {}));
+          if (!(data.decisions || []).length) {
+            box.appendChild(el("span", "empty", "No decisions recorded yet."));
+            return;
+          }
+          const wrap = el("div", "tablewrap");
+          const table = document.createElement("table");
+          const thead = document.createElement("thead");
+          const headTr = document.createElement("tr");
+          for (const [label, num] of [
+            ["Ticker"], ["Action"], ["State"], ["Priority", true],
+            ["Valuation"], ["Fragility"], ["Horizon", true],
+          ]) headTr.appendChild(el("th", num ? "num" : null, label));
+          thead.appendChild(headTr);
+          table.appendChild(thead);
+          const tbody = document.createElement("tbody");
+          for (const d of data.decisions) lhRow(tbody, d);
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          box.appendChild(wrap);
+          const note = el("div", "empty",
+            `${data.policy} · as of ${data.as_of} · point-in-time, observation only`);
+          note.style.marginTop = "16px";
+          box.appendChild(note);
+        } catch (e) {
+          box.innerHTML = "";
+          box.appendChild(el("span", "empty", "long-horizon lane unavailable · " + e.message));
+        }
+      }
+
+      /* ── open positions ── */
+      const dash = (v) => (v === null || v === undefined || v === "") ? "—" : v;
+      const pctCell = (v) => v === null || v === undefined ? "—" : (v * 100).toFixed(1) + "%";
+      const usdCell = (v) => v === null || v === undefined ? "—" : "$" + Number(v).toFixed(2);
+
+      function positionSummary(s) {
+        const bar = el("div", "trip-grid");
+        bar.style.margin = "0 0 22px";
+        const slots = s.max_concurrent_positions
+          ? `${s.slots_used} / ${s.max_concurrent_positions}`
+          : String(s.slots_used ?? "—");
+        // A flat book's exposure is 0% and its cash is 100%. Rendering them as
+        // "—" says the numbers are unknown, when they are known and unremarkable.
+        const flat = (s.open_positions ?? 0) === 0;
+        const gross = flat ? "0.0%" + (s.max_gross_exposure_pct
+          ? ` of ${pctCell(s.max_gross_exposure_pct)}` : "")
+          : s.gross_exposure_pct === null || s.gross_exposure_pct === undefined
+          ? "—"
+          : pctCell(s.gross_exposure_pct) +
+            (s.max_gross_exposure_pct ? ` of ${pctCell(s.max_gross_exposure_pct)}` : "");
+        for (const [k, v] of [
+          ["Slots used", slots],
+          ["Gross exposure", gross],
+          ["Cash", flat ? "100.0%" : pctCell(s.cash_pct)],
+          ["Daily cap", s.max_new_buys_per_day ? `${s.max_new_buys_per_day}/day` : "—"],
+          ["Deferred today", fmtInt(s.daily_cap_deferred_count ?? 0)],
+          ["Entries", s.entries_paused ? "PAUSED · QQQ<200dma" : "open"],
+        ]) {
+          const f = el("div", "fact");
+          f.appendChild(el("div", "k", k));
+          f.appendChild(el("div", "v", String(v)));
+          bar.appendChild(f);
+        }
+        return bar;
+      }
+
+      function positionDetail(p) {
+        const box = el("div");
+        const grid = el("div", "trip-grid");
+        for (const [k, v] of [
+          ["Cost basis", usdCell(p.cost_basis)],
+          ["Market value", usdCell(p.market_value)],
+          ["Unrealized", p.unrealized_pnl === null ? "—" : fmtUsd(p.unrealized_pnl)],
+          ["Exit policy", dash(p.exit_policy)],
+          ["Event", dash(p.event_id)],
+          ["Event cluster", dash(p.event_cluster_id)],
+          ["Family intensity", pctCell(p.family_intensity_percentile)],
+          ["Stated horizon", dash(p.time_horizon)],
+        ]) {
+          const f = el("div", "fact");
+          f.appendChild(el("div", "k", k));
+          f.appendChild(el("div", "v", String(v)));
+          grid.appendChild(f);
+        }
+        box.appendChild(grid);
+
+        const fills = p.entry_fills || {};
+        const fgrid = el("div", "trip-grid");
+        for (const slot of ["t0", "t1", "t2"]) {
+          const f = el("div", "fact");
+          f.appendChild(el("div", "k", "Entry " + slot + (slot === "t0" ? " · booked" : "")));
+          f.appendChild(el("div", "v", usdCell(fills[slot])));
+          fgrid.appendChild(f);
+        }
+        box.appendChild(el("div", "label", "Parallel entry observation"));
+        box.appendChild(fgrid);
+        if (p.user_fill_price) {
+          const ugrid = el("div", "trip-grid");
+          for (const [k, v] of [
+            ["Your fill", usdCell(p.user_fill_price)],
+            ["Your return", p.user_unrealized_return_pct === null
+              ? "—" : fmtPct(p.user_unrealized_return_pct)],
+            ["Policy fill", usdCell(p.entry_price)],
+          ]) {
+            const f = el("div", "fact");
+            f.appendChild(el("div", "k", k));
+            f.appendChild(el("div", "v", String(v)));
+            ugrid.appendChild(f);
+          }
+          box.appendChild(ugrid);
+        }
+        const note = el("div", "empty",
+          "Recorded so the evaluation window can answer open-versus-later. Not a parameter to choose from before it does.");
+        note.style.margin = "2px 0 14px";
+        box.appendChild(note);
+
+        if (p.thesis) {
+          box.appendChild(el("div", "label",
+            "Committee thesis" + (p.thesis_date ? " · " + p.thesis_date : "") +
+            (p.last_decision ? " · " + p.last_decision : "")));
+          box.appendChild(el("div", "exit-reason", p.thesis));
+        } else {
+          box.appendChild(el("div", "empty", "No thesis recorded for this name yet."));
+        }
+        return box;
+      }
+
+      function positionRow(tbody, p) {
+        const tr = el("tr", "rowbtn");
+        const tk = el("td"); tk.appendChild(el("strong", null, p.ticker)); tr.appendChild(tk);
+        tr.appendChild(el("td", null, dash(p.primary_trigger_family)));
+        tr.appendChild(el("td", null, dash(p.entry_date)));
+        tr.appendChild(el("td", "num", fmtInt(p.quantity)));
+        tr.appendChild(el("td", "num", pctCell(p.position_pct)));
+        tr.appendChild(el("td", "num", usdCell(p.entry_price)));
+        tr.appendChild(el("td", "num", usdCell(p.current_mark)));
+        const ret = el("td", "num");
+        if (p.unrealized_return_pct === null || p.unrealized_return_pct === undefined) {
+          ret.textContent = "—";
+        } else {
+          ret.appendChild(el("span",
+            "pnl " + sentiment(p.unrealized_return_pct),
+            fmtPct(p.unrealized_return_pct)));
+        }
+        tr.appendChild(ret);
+        tr.appendChild(el("td", "num", usdCell(p.stop_price)));
+        tr.appendChild(el("td", "num", pctCell(p.distance_to_stop_pct)));
+        tbody.appendChild(tr);
+
+        let expandTr = null;
+        tr.addEventListener("click", () => {
+          if (expandTr) {
+            expandTr.style.display = expandTr.style.display === "none" ? "" : "none";
+            return;
+          }
+          expandTr = el("tr", "expand-row");
+          const td = el("td");
+          td.colSpan = 10;
+          td.appendChild(positionDetail(p));
+          expandTr.appendChild(td);
+          tr.after(expandTr);
+        });
+      }
+
+      /* The long-horizon book. Its own $10k, its own ledger — nothing here is
+         shared with the swing account. No stop column on purpose: this lane
+         exits on thesis invalidation, not on a price level. */
+      async function loadLongHorizonBook(box) {
+        box.innerHTML = "";
+        let data;
+        try {
+          data = await getJSON(`${API_LH}/positions`);
+        } catch (e) {
+          box.appendChild(el("span", "empty", "long-horizon book unavailable · " + e.message));
+          return;
+        }
+        const s = data || {};
+        const bar = el("div", "trip-grid");
+        bar.style.margin = "0 0 22px";
+        for (const [k, v] of [
+          ["Slots used", `${s.slots_used} / ${s.max_concurrent}`],
+          ["Equity", usdCell(s.equity)],
+          ["Cash", usdCell(s.cash)],
+          ["Total return", s.total_return_pct === null || s.total_return_pct === undefined
+            ? "—" : pctCell(s.total_return_pct)],
+          ["Realized", usdCell(s.realized_pnl)],
+          ["Unrealized", usdCell(s.unrealized_pnl)],
+        ]) {
+          const f = el("div", "fact");
+          f.appendChild(el("div", "k", k));
+          f.appendChild(el("div", "v", String(v)));
+          bar.appendChild(f);
+        }
+        box.appendChild(bar);
+        box.appendChild(priceSourceEl(s.price_source));
+
+        /* Openings no longer fill on the evening run — they wait for a live
+           quote inside their zone — so a page with no queue reads as an idle
+           lane when it is in fact working. Distance carries the tone, inverted:
+           further from the zone is worse, and inside it is the good case. */
+        const waiting = s.waiting || [];
+        if (waiting.length) {
+          box.appendChild(el("span", "label", "Waiting on an entry zone"));
+          const qw = el("div", "tablewrap");
+          const qt = document.createElement("table");
+          const qh = el("tr");
+          for (const [label, num] of [
+            ["Ticker"], ["Action"], ["Demand"], ["Valuation"], ["Zone", true],
+            ["Mark", true], ["To zone", true], ["Waited", true],
+          ]) qh.appendChild(el("th", num ? "num" : null, label));
+          const qhead = document.createElement("thead");
+          qhead.appendChild(qh);
+          qt.appendChild(qhead);
+          const qb = document.createElement("tbody");
+          for (const w of waiting) {
+            const tr = el("tr");
+            const tk = el("td"); tk.appendChild(el("strong", null, w.ticker)); tr.appendChild(tk);
+            tr.appendChild(el("td", null)).appendChild(
+              el("span", ACTION_TONE[w.action] || "d-ERR", w.action || "—"));
+            tr.appendChild(el("td", null)).appendChild(
+              el("span", "d-OBS", w.demand || "—"));
+            tr.appendChild(el("td", null)).appendChild(
+              el("span", VALUATION_TONE[w.valuation_state] || "d-ERR",
+                 w.valuation_state || "—"));
+            const zone = w.entry_low === null || w.entry_low === undefined
+              ? "≤ " + usdCell(w.entry_high)
+              : usdCell(w.entry_low) + "–" + usdCell(w.entry_high);
+            tr.appendChild(el("td", "num", zone + (w.sigma_capped ? " *" : "")));
+            tr.appendChild(el("td", "num", usdCell(w.last_seen_price ?? w.mark)));
+            /* Not a signed return: a gap still to close. A red "+1.11%" reads as
+               a gain painted as a loss. Magnitude plus direction, and waiting is
+               amber rather than red — being outside the zone is not a loss, it
+               is just not yet. */
+            const gap = w.distance_pct;
+            const inZone = gap === 0;
+            const gapCell = el("td", "num " + (
+              gap === null || gap === undefined ? "void" : inZone ? "pos" : ""));
+            if (gap === null || gap === undefined) gapCell.textContent = "—";
+            else if (inZone) gapCell.textContent = "in zone";
+            else {
+              gapCell.appendChild(el("span", "d-WARN",
+                (Math.abs(gap) * 100).toFixed(2) + "%"));
+              gapCell.appendChild(el("span", "kind-sep",
+                gap > 0 ? " above" : " below"));
+            }
+            tr.appendChild(gapCell);
+
+            /* A countdown is not a result. Neutral while there is room, amber on
+               the last session, red once it is out of sessions. */
+            const waited = w.sessions_waited;
+            const left = waited === null || waited === undefined
+              ? null : w.expires_after - waited;
+            const waitCell = el("td", "num");
+            waitCell.appendChild(el("span",
+              left === null ? "" : left <= 0 ? "d-SELL" : left <= 1 ? "d-WARN" : "",
+              left === null ? "—" : `${waited}/${w.expires_after}d`));
+            tr.appendChild(waitCell);
+            qb.appendChild(tr);
+          }
+          qt.appendChild(qb);
+          qw.appendChild(qt);
+          box.appendChild(qw);
+          if (waiting.some((w) => w.sigma_capped)) {
+            box.appendChild(el("p", "empty",
+              "* zone computed at the 3% sigma ceiling: five sigma of this name's real "
+              + "volatility would be a different company, not a discount."));
+          }
+        }
+
+        if (!(s.positions || []).length) {
+          box.appendChild(el("p", "empty", waiting.length
+            ? "No positions open yet. Each order above fills when a live quote enters its zone."
+            : "No positions open. The book fills when a decision of record reads INITIATE."));
+          return;
+        }
+        const wrap = el("div", "tablewrap");
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const headTr = el("tr");
+        for (const [label, num] of [
+          ["Ticker"], ["Opened"], ["Held", true], ["Shares", true], ["Weight", true],
+          ["Fill", true], ["Mark", true], ["Unrealized", true],
+        ]) headTr.appendChild(el("th", num ? "num" : null, label));
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        for (const p of s.positions) {
+          const tr = el("tr");
+          const tk = el("td"); tk.appendChild(el("strong", null, p.ticker)); tr.appendChild(tk);
+          tr.appendChild(el("td", null, p.fill_date || "—"));
+          tr.appendChild(el("td", "num", (p.held_days ?? 0) + "d"));
+          tr.appendChild(el("td", "num", (p.shares ?? 0).toFixed(2)));
+          tr.appendChild(el("td", "num", pctCell(p.weight)));
+          tr.appendChild(el("td", "num", usdCell(p.fill_price)));
+          tr.appendChild(el("td", "num", usdCell(p.mark)));
+          const pnl = el("td", "num " + sentiment(p.unrealized));
+          pnl.textContent = pctCell(p.unrealized_pct);
+          tr.appendChild(pnl);
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        box.appendChild(wrap);
+
+        const events = (s.events || []).filter((e) => e.event !== "open_skipped");
+        if (events.length) {
+          box.appendChild(el("span", "label", "Book events"));
+          const log = el("div");
+          log.style.marginTop = "10px";
+          for (const e of events.slice(0, 12)) {
+            const detail = e.reason && e.event.endsWith("skipped")
+              ? e.reason
+              : `${(e.shares || 0).toFixed(2)} sh @ ${usdCell(e.price)}`;
+            log.appendChild(el("div", "empty",
+              `${e.fill_date} · ${e.ticker} · ${e.event} · ${detail}`));
+          }
+          box.appendChild(log);
+        }
+      }
+
+      async function loadPositions() {
+        const box = $("positions-body");
+        if (LANE === "long") {
+          await loadLongHorizonBook(box);
+          return;
+        }
+        try {
+          const data = await getJSON(`${API}/positions`);
+          box.innerHTML = "";
+          if (!data.available) {
+            box.appendChild(el("span", "empty",
+              "No position ledger yet. Positions appear once the av lane fills its first paper buy."));
+            return;
+          }
+          // still pre-Gate-B evidence, but it now holds positions — say so
+          // rather than leave the hero reading "Observation only".
+          laneRung = (data.summary || {}).activation_rung || null;
+          const modeEl = $("sys-mode-value");
+          if (modeEl) modeEl.textContent = modeLabel();
+          box.appendChild(positionSummary(data.summary || {}));
+          box.appendChild(priceSourceEl(data.price_source));
+          /* A committee BUY does not become a position until price reaches the
+             band the committee sanctioned, and the wait can run days. Rendered
+             only after the flat check, this table would never appear on the
+             day it matters most — flat with three entries live. */
+          const waiting = data.waiting || [];
+          if (waiting.length) {
+            const poll = waiting[0].poll_interval_minutes;
+            box.appendChild(el("span", "label", "Watching for an entry zone"));
+            box.appendChild(el("div", "empty",
+              `${waiting.length} sanctioned ${waiting.length === 1 ? "entry" : "entries"} waiting on price. `
+              + `Quotes polled every ${poll} min during regular hours; a touch inside the band is handed to the lane, which is the only thing that opens a position.`));
+            const ww = el("div", "tablewrap");
+            const wt = document.createElement("table");
+            const wh = el("tr");
+            for (const [label, num] of [
+              ["Ticker"], ["Action"], ["Zone", true], ["Mark", true], ["To zone", true],
+              ["Stop", true], ["Target", true], ["Size"],
+            ]) wh.appendChild(el("th", num ? "num" : null, label));
+            const whead = document.createElement("thead");
+            whead.appendChild(wh);
+            wt.appendChild(whead);
+            const wb = document.createElement("tbody");
+            for (const w of waiting) {
+              const tr = el("tr");
+              const tk = el("td"); tk.appendChild(el("strong", null, w.ticker)); tr.appendChild(tk);
+              tr.appendChild(el("td", null)).appendChild(
+                el("span", "d-BUY mono", (w.action || "—").replace(/_/g, " ")));
+              tr.appendChild(el("td", "num", usdCell(w.entry_low) + "–" + usdCell(w.entry_high)));
+              tr.appendChild(el("td", "num", usdCell(w.mark)));
+              /* In-zone is the good case and must not read as "0% away". */
+              const gap = el("td", "num");
+              if (w.in_zone) {
+                gap.appendChild(el("span", "d-BUY", "in zone"));
+              } else if (w.to_zone_pct === null || w.to_zone_pct === undefined) {
+                gap.textContent = "—";
+              } else {
+                gap.appendChild(el("span", "pnl neg",
+                  (w.to_zone_pct * 100).toFixed(2) + "%"));
+              }
+              tr.appendChild(gap);
+              tr.appendChild(el("td", "num", usdCell(w.stop_price)));
+              tr.appendChild(el("td", "num", usdCell(w.target_price)));
+              tr.appendChild(el("td", null, w.position_size || "—"));
+              wb.appendChild(tr);
+            }
+            wt.appendChild(wb);
+            ww.appendChild(wt);
+            box.appendChild(ww);
+          }
+          if (!(data.positions || []).length) {
+            box.appendChild(el("span", "empty",
+              waiting.length
+                ? "No open paper positions yet — every sanctioned entry above is still waiting on its band."
+                : "Flat. No open paper positions — the daily cap allows one new name per session."));
+            return;
+          }
+          const wrap = el("div", "tablewrap");
+          const table = document.createElement("table");
+          const thead = document.createElement("thead");
+          const headTr = document.createElement("tr");
+          for (const [label, num] of [
+            ["Ticker"], ["Family"], ["Opened"], ["Qty", true], ["Weight", true],
+            ["Entry", true], ["Mark", true], ["Unrealized", true], ["Stop", true], ["To stop", true],
+          ]) {
+            headTr.appendChild(el("th", num ? "num" : null, label));
+          }
+          thead.appendChild(headTr);
+          table.appendChild(thead);
+          const tbody = document.createElement("tbody");
+          for (const p of data.positions) positionRow(tbody, p);
+          table.appendChild(tbody);
+          wrap.appendChild(table);
+          box.appendChild(wrap);
+        } catch (e) {
+          box.innerHTML = "";
+          box.appendChild(el("span", "empty", "positions unavailable · " + e.message));
+        }
+      }
+
+      async function loadReview() {
+        const box = $("review-body");
+        if (LANE === "long") {
+          box.innerHTML = "";
+          return;
+        }
+        try {
+          const r = await getJSON(`${API}/trade-review`);
+          box.innerHTML = "";
+          box.appendChild(statusLineKpis(r.stats || {}, r.account_epoch));
+          if ((r.cumulative || []).length) {
+            const cb = el("div", "chartbox");
+            const cap = el("div", "cap");
+            const s1 = el("span"); const sw1 = el("span", "sw"); sw1.style.background = "var(--text-primary)";
+            s1.appendChild(sw1); s1.appendChild(document.createTextNode("cumulative realized P&L"));
+            const s2 = el("span"); const sw2 = el("span", "sw"); sw2.style.background = "var(--status-buy)"; sw2.style.opacity = "0.5";
+            s2.appendChild(sw2); s2.appendChild(document.createTextNode("per-trade P&L"));
+            cap.appendChild(s1); cap.appendChild(s2);
+            cb.appendChild(cap);
+            cb.appendChild(pnlChart(r.cumulative));
+            box.appendChild(cb);
+          }
+          /* open positions moved to the #positions-body table above */
+          const rt = (r.round_trips || []).slice().reverse();
+          if (!rt.length) {
+            box.appendChild(el("div", "empty", "No closed round trips yet. Paper trades appear here with a full entry/exit retrospective."));
+            return;
+          }
+          const wrap = el("div");
+          wrap.style.marginTop = "30px";
+          for (const t of rt) wrap.appendChild(tripCard(t));
+          box.appendChild(wrap);
+        } catch (e) {
+          box.innerHTML = "";
+          box.appendChild(el("span", "empty", "trade review unavailable · " + e.message));
+        }
+      }
+
+      /* ── daily lane decisions ── */
+      let laneOffset = 0;
+      const LANE_PAGE = 15;
+      /* The committee's committed numbers — or, when it refused to commit any
+         (WATCH), the triggers it stated in prose. A HOLD is usually "waiting
+         for a level"; show the level rather than a bare verdict. */
+      function swingPlanFacts(fs) {
+        const plan = (fs && fs.swing_trade_plan) || {};
+        const dec = (fs && fs.swing_decision) || {};
+        const pick = (k) => (plan[k] != null ? plan[k] : dec[k]);
+        const fmt = (v) => (v == null || v === "" ? null : Number(v).toFixed(2));
+        const grid = el("div", "trip-grid");
+        const add = (l, v) => { if (v) grid.appendChild(factEl(l, v)); };
+        const lo = fmt(pick("entry_low")), hi = fmt(pick("entry_high"));
+        add("Entry zone", lo && hi ? `${lo} – ${hi}` : lo || hi);
+        add("No-chase above", fmt(pick("no_chase_above")));
+        add("Stop", fmt(pick("stop_price") != null ? pick("stop_price") : pick("initial_stop")));
+        add("Target", [
+          fmt(pick("target_price") != null ? pick("target_price") : pick("target_1")),
+          fmt(pick("target_2")),
+        ].filter(Boolean).join(" / "));
+        const days = pick("max_holding_days") != null ? pick("max_holding_days")
+          : pick("holding_period_days") != null ? pick("holding_period_days") : pick("time_stop_days");
+        add("Time stop", days ? days + " trading days" : null);
+        const box = el("div");
+        if (grid.children.length) {
+          box.appendChild(el("div", "ov-title", "Trade plan"));
+          box.appendChild(grid);
+        } else if (plan.invalidation) {
+          box.appendChild(el("div", "ov-title", "Watch triggers — the committee committed no entry zone"));
+          box.appendChild(el("p", null, plan.invalidation));
+        }
+        return box.children.length ? box : null;
+      }
+
+      function decisionRow(tbody, row) {
+        const tr = el("tr", "rowbtn");
+        tr.appendChild(el("td", null, row.trading_date || ""));
+        const tk = el("td"); tk.appendChild(el("strong", null, row.ticker || "")); tr.appendChild(tk);
+        tr.appendChild(decisionCell(row));
+        tr.appendChild(el("td", null, row.primary_trigger_family || row.mode || ""));
+        tr.appendChild(el("td", "num", row.elapsed_seconds ? Math.round(row.elapsed_seconds) + "s" : ""));
+        tbody.appendChild(tr);
+        let expandTr = null;
+        tr.addEventListener("click", async () => {
+          if (expandTr) {
+            expandTr.style.display = expandTr.style.display === "none" ? "" : "none";
+            return;
+          }
+          if (!row.has_detail) return;
+          expandTr = el("tr", "expand-row");
+          const td = el("td");
+          td.colSpan = 5;
+          td.appendChild(el("div", "loadwait", "loading transcript…"));
+          expandTr.appendChild(td);
+          tr.after(expandTr);
+          try {
+            const detail = await getJSON(`${API}/decisions/${row.ticker}/${row.trading_date}`);
+            td.innerHTML = "";
+            const plan = swingPlanFacts(detail.final_state);
+            if (plan) td.appendChild(plan);
+            td.appendChild(buildTranscript(detail.final_state || {}));
+          } catch (e) {
+            td.innerHTML = "";
+            td.appendChild(el("div", "empty", "transcript unavailable · " + e.message));
+          }
+        });
+      }
+      /* Long-lane decisions: same table slot, LongHorizonDecision content. */
+      function renderLongDecisions(body) {
+        body.innerHTML = "";
+        if (!LH || !LH.available || !(LH.decisions || []).length) {
+          // "Nothing recorded" and "could not load" look identical to a reader
+          // and mean opposite things: the ledger held 2,343 rows for 2026-07-29
+          // while this line claimed the lane had never decided anything.
+          body.appendChild(el("span", "empty", (LH || {}).fetch_failed || !LH
+            ? "Could not reach the long-horizon API. This is a page problem, not an empty ledger — reload or press SYNC."
+            : "No long-horizon decisions recorded yet."));
+          return;
+        }
+        const wrap = el("div", "tablewrap");
+        const table = document.createElement("table");
+        table.innerHTML = "<thead><tr><th>ticker</th><th>action</th><th>driver</th><th>valuation</th><th>fragility</th><th>horizon</th><th>thesis</th></tr></thead>";
+        const tb = document.createElement("tbody");
+        for (const d of LH.decisions.slice(0, 60)) {
+          const tr = document.createElement("tr");
+          const tk = el("td"); tk.appendChild(el("strong", null, d.ticker || "")); tr.appendChild(tk);
+          // Same scale the long-horizon table already uses: opening actions
+          // read as favourable, exits and trims as adverse, watching as
+          // neither. The whole row was plain text here.
+          const ac = el("td");
+          ac.appendChild(el("span", ACTION_TONE[d.action] || "d-HOLD", d.action || ""));
+          tr.appendChild(ac);
+          tr.appendChild(el("td", null, d.primary_driver || ""));
+          tr.appendChild(el("td", VALUATION_TONE[d.valuation_state] || null,
+                            d.valuation_state || ""));
+          tr.appendChild(el("td", FRAGILITY_TONE[d.thesis_fragility] || null,
+                            d.thesis_fragility || ""));
+          tr.appendChild(el("td", "num",
+                            d.expected_horizon_days ? d.expected_horizon_days + "d" : ""));
+          tr.appendChild(el("td", null, (d.thesis || "").slice(0, 160)));
+          tb.appendChild(tr);
+        }
+        table.appendChild(tb);
+        wrap.appendChild(table);
+        body.appendChild(wrap);
+      }
+      async function loadLane({ append = false } = {}) {
+        const body = $("lane-body");
+        if (LANE === "long") {
+          renderLongDecisions(body);
+          return;
+        }
+        try {
+          const data = await getJSON(`${API}/decisions?limit=${LANE_PAGE}&offset=${laneOffset}`);
+          if (!append) {
+            body.innerHTML = "";
+            if (!data.rows.length) {
+              body.appendChild(el("span", "empty", "No daily-lane decisions recorded yet."));
+              return;
+            }
+            const wrap = el("div", "tablewrap");
+            const table = document.createElement("table");
+            const thead = document.createElement("thead");
+            const headTr = document.createElement("tr");
+            for (const [label, num] of [["Date"], ["Ticker"], ["Decision"], ["Trigger / mode"], ["Elapsed", true]]) {
+              headTr.appendChild(el("th", num ? "num" : null, label));
+            }
+            thead.appendChild(headTr);
+            table.appendChild(thead);
+            const tbody = document.createElement("tbody");
+            tbody.id = "lane-tbody";
+            table.appendChild(tbody);
+            wrap.appendChild(table);
+            body.appendChild(wrap);
+            const more = el("button", "loadmore", "Load older decisions");
+            more.id = "lane-more";
+            more.type = "button";
+            more.addEventListener("click", () => { laneOffset += LANE_PAGE; loadLane({ append: true }); });
+            body.appendChild(more);
+          }
+          const tbody = $("lane-tbody");
+          for (const row of data.rows) decisionRow(tbody, row);
+          $("lane-more").style.display = data.has_more ? "" : "none";
+          $("lane-note").textContent = `${data.total} decisions logged · observation-only · click a row for the committee transcript`;
+        } catch (e) {
+          if (!append) {
+            body.innerHTML = "";
+            body.appendChild(el("span", "empty", "decision log unavailable · " + e.message));
+          }
+        }
+      }
+
+      // One view at a time. Every section stayed mounted and the page grew to
+      // seven screens of scroll; the nav was anchor links into one document,
+      // so "switching" meant scrolling past everything in between.
+      const VIEWS = {
+        overview: ["overview", "funnel-sec", "families-sec"],
+        events: ["events"],
+        committee: ["committee"],
+        "long-horizon": ["long-horizon"],
+        positions: ["positions"],
+        lane: ["lane"],
+        system: ["evaluation", "system"],
+      };
+      // Routes are "#/name", not "#name", so they do not collide with the
+      // section ids. A hash that matches an element id makes the browser scroll
+      // to it after the handler runs, which undid the scroll reset below.
+      const route = () => location.hash.replace(/^#\/?/, "");
+      function showView(name) {
+        const view = VIEWS[name] ? name : "overview";
+        const shown = new Set(VIEWS[view]);
+        for (const ids of Object.values(VIEWS))
+          for (const id of ids) $(id).hidden = !shown.has(id);
+        for (const a of document.querySelectorAll(".nav-links a"))
+          a.classList.toggle("on", a.getAttribute("href") === "#/" + view);
+        // A hidden canvas measures zero, so a layout built while another view
+        // was up would have no stars in it. Rebuild on the way in.
+        if (view === "overview" && SELECTOR) drawField();
+        scrollTo(0, 0);
+      }
+      addEventListener("hashchange", () => showView(route()));
+      showView(route());
+
+      /* Sync: one button runs both lanes once; the clocks show each lane's
+         last compute (artifact mtime, ET). Poll while either lane runs, then
+         refetch everything so the page reflects the fresh run. */
+      let SYNC_WAS_RUNNING = false;
+      function fmtEt(iso) {
+        if (!iso) return "never";
+        return new Date(iso).toLocaleString("en-US", {
+          timeZone: "America/New_York", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", hour12: false,
+        }).replace(",", "");
+      }
+      function renderSync(s) {
+        const box = $("sync-times");
+        box.innerHTML = "";
+        for (const [lane, label] of [["swing", "Swing"], ["long", "Long"]]) {
+          const row = s[lane] || {};
+          const line = el("span", "st " + lane + (row.running ? " running" : ""));
+          line.innerHTML = label + " <b>" +
+            (row.running ? "running…" : fmtEt(row.last_run_at)) + "</b>";
+          box.appendChild(line);
+        }
+        const anyRunning = (s.swing && s.swing.running) || (s.long && s.long.running);
+        const banner = $("run-banner");
+        if (anyRunning) {
+          const lanes = [s.swing && s.swing.running && "SWING",
+                         s.long && s.long.running && "LONG-TERM"].filter(Boolean);
+          banner.innerHTML = "";
+          banner.appendChild(el("span", "pulse"));
+          banner.appendChild(document.createTextNode(
+            lanes.join(" + ") + " COMMITTEE RUN IN PROGRESS — decisions on this page update when it completes"));
+          banner.classList.add("on");
+        } else {
+          banner.classList.remove("on");
+        }
+        $("sync-btn").disabled = !!anyRunning;
+        $("sync-btn").textContent = anyRunning ? "Syncing" : "Sync";
+        if (SYNC_WAS_RUNNING && !anyRunning) {
+          loadSelector(); loadLongHorizon(); loadPositions(); loadReview(); loadLane();
+        }
+        SYNC_WAS_RUNNING = !!anyRunning;
+      }
+      async function loadSync() {
+        try {
+          const r = await fetch("/investment/v3-tradingagents/sync");
+          if (r.ok) renderSync(await r.json());
+        } catch (e) { /* non-blocking */ }
+      }
+      $("sync-btn").addEventListener("click", async () => {
+        $("sync-btn").disabled = true;
+        $("sync-btn").textContent = "Syncing";
+        try {
+          const r = await fetch("/investment/v3-tradingagents/sync", { method: "POST" });
+          if (r.ok) { SYNC_WAS_RUNNING = true; renderSync(await r.json()); }
+        } catch (e) { $("sync-btn").disabled = false; $("sync-btn").textContent = "Sync"; }
+      });
+      loadSync();
+      setInterval(loadSync, 20000);
+
+      if (REDUCED) drawBg(); else requestAnimationFrame(bgTick);
+      applyLaneChrome();
+      loadSelector();
+      loadHistory();
+      loadLongHorizon();
+      loadPositions();
+      loadReview();
+      loadLane();
+    </script>
+  </body>
+</html>
