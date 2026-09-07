@@ -1,49 +1,49 @@
 # v3 TradingAgents lane
 
-一条独立的波段（2-10 日持有）决策臂：**事件选股 → 冻结事实包 → LLM 委员会辩论 → 确定性安全闸 → 纸面执行**。
+An isolated swing-horizon decision arm (2-10 day holds): **event selection → frozen fact packet → LLM committee debate → deterministic safety gate → paper execution**.
 
-不自动下单。委员会的输出是决策记录，成交发生在纸面账本上。
+It never places a live order. What the committee produces is a decision record; fills happen against a paper ledger.
 
 ---
 
-## 主流程
+## The pipeline
 
 ```mermaid
 flowchart TD
-    AV["Alpha Vantage 日线 / 财报 / 新闻缓存"] --> SEL
+    AV["Alpha Vantage cache<br/>daily bars / earnings / news"] --> SEL
 
-    subgraph S1["1. 选股 — av_selector.py"]
-        SEL["两遍检测<br/>per-ticker 特征 → 横截面百分位"]
-        SEL --> FAM{"事件族"}
-        FAM -->|earnings_event| C["候选事件"]
+    subgraph S1["1. Selection — av_selector.py"]
+        SEL["Two-pass detection<br/>per-ticker features → cross-sectional percentiles"]
+        SEL --> FAM{"Event family"}
+        FAM -->|earnings_event| C["Candidate events"]
         FAM -->|revision_shock| C
         FAM -->|news_shock| C
     end
 
     C --> PB
 
-    subgraph S2["2. 事实包 — packet_builder.py"]
-        PB["确定性构造 CandidatePacket<br/>ATR / 区间 / 止损 / 目标 / regime<br/>缺失即 None，绝不编造"]
-        PB --> HASH["冻结 + input_hash"]
+    subgraph S2["2. Fact packet — packet_builder.py"]
+        PB["Deterministic CandidatePacket<br/>ATR / entry zone / stop / targets / regime<br/>a missing input becomes None, never a made-up number"]
+        PB --> HASH["Frozen + input_hash"]
         HASH --> BLK{"blockers()"}
     end
 
-    BLK -->|"PIT 不可验证<br/>缺关键字段<br/>事件过龄超过 3 交易日"| DROP["不进委员会<br/>阻断原因入账"]
-    BLK -->|清空| COM
+    BLK -->|"PIT unverifiable<br/>missing critical field<br/>event older than 3 trading days"| DROP["Never reaches the committee<br/>blocker recorded"]
+    BLK -->|empty| COM
 
-    subgraph S3["3. 委员会 — vendor/tradingagents_swing"]
-        COM["LangGraph 状态机<br/>见下方拓扑图"]
+    subgraph S3["3. Committee — vendor/tradingagents_swing"]
+        COM["LangGraph state machine<br/>topology below"]
         COM --> GATE
-        GATE{"SwingSafetyGate<br/>确定性 8 项检查"}
+        GATE{"SwingSafetyGate<br/>deterministic, 8 checks"}
     end
 
-    GATE -->|BLOCK| HOLD["HOLD — fail closed<br/>不改写 PM 原文，两层都入账"]
+    GATE -->|BLOCK| HOLD["HOLD — fail closed<br/>the PM's text is never rewritten;<br/>both layers are recorded"]
     GATE -->|PASS| MAP
 
-    subgraph S4["4. 映射 — swing_source.py"]
-        MAP["委员会词汇 → 车道词汇"]
-        MAP --> M1["APPROVE/MODIFY + ENTER_* → BUY 全仓位"]
-        MAP --> M2["STARTER + 完整计划 → BUY 四分之一仓"]
+    subgraph S4["4. Mapping — swing_source.py"]
+        MAP["Committee vocabulary → lane vocabulary"]
+        MAP --> M1["APPROVE/MODIFY + ENTER_* → BUY at committee size"]
+        MAP --> M2["STARTER + complete plan → BUY at a quarter of it"]
         MAP --> M3["EXIT → SELL"]
         MAP --> M4["WATCH / NO_TRADE / REDUCE → HOLD"]
     end
@@ -52,15 +52,15 @@ flowchart TD
     M2 --> CAP
     M3 --> CAP
 
-    subgraph S5["5. 执行 — capital.py / entry_authorization.py"]
-        CAP["容量闸<br/>cap8 / concurrent8 / single20 / gross70"]
-        CAP --> WATCH["区间等待价格进入 entry_low..entry_high"]
-        WATCH --> REVAL{"触价时复核<br/>自 decided_at 起有无实质新信息"}
+    subgraph S5["5. Execution — capital.py / entry_authorization.py"]
+        CAP["Capacity gate<br/>cap8 / concurrent8 / single20 / gross70"]
+        CAP --> WATCH["Wait for price to enter entry_low..entry_high"]
+        WATCH --> REVAL{"Re-check on touch:<br/>anything materially new since decided_at?"}
     end
 
-    REVAL -->|AUTHORIZED| FILL["纸面成交 + 决策日志"]
-    REVAL -->|CANCELLED_NEW_INFORMATION| CANCEL["今日不入场<br/>下一次委员会重判"]
-    REVAL -->|NEWS_REVALIDATION_UNAVAILABLE| RETRY["重试，不静默放行"]
+    REVAL -->|AUTHORIZED| FILL["Paper fill + decision log"]
+    REVAL -->|CANCELLED_NEW_INFORMATION| CANCEL["No entry today;<br/>the next committee run decides afresh"]
+    REVAL -->|NEWS_REVALIDATION_UNAVAILABLE| RETRY["Retry — never silently pass"]
 
     HOLD --> LOG["v3_decision_log.jsonl"]
     DROP --> LOG
@@ -70,26 +70,26 @@ flowchart TD
 
 ---
 
-## 委员会内部拓扑
+## Committee topology
 
-`vendor/tradingagents_swing/graph/setup.py`。四个分析师串行，只有需要活数据的两个带工具循环；辩论节点走条件边，可来回多轮。
+`vendor/tradingagents_swing/graph/setup.py`. Four analysts run in sequence; only the two that need live data carry a tool loop. Both debates run on conditional edges and can loop for several rounds.
 
 ```mermaid
 flowchart TD
     START(["START"]) --> A1
 
-    A1["Swing Technical Analyst<br/>packet-fed，无工具"] --> A2
-    A2["Catalyst Analyst<br/>packet-fed，无工具"] --> A3
+    A1["Swing Technical Analyst<br/>packet-fed, no tools"] --> A2
+    A2["Catalyst Analyst<br/>packet-fed, no tools"] --> A3
 
     A3["Positioning Analyst"] -.-> T3["tools_social<br/>StockTwits / Reddit"]
     T3 -.-> A3
     A3 --> MC3["Msg Clear Social"] --> A4
 
-    A4["News Catalyst Analyst"] -.-> T4["tools_news<br/>活新闻"]
+    A4["News Catalyst Analyst"] -.-> T4["tools_news<br/>live news"]
     T4 -.-> A4
     A4 --> MC4["Msg Clear News"] --> BULL
 
-    subgraph D1["多空辩论 — 条件边，可多轮"]
+    subgraph D1["Research debate — conditional edges, multi-round"]
         BULL["Bull Researcher"] --> BEAR["Bear Researcher"]
         BEAR --> BULL
     end
@@ -99,7 +99,7 @@ flowchart TD
     RM["Research Manager"] --> TR
     TR["Swing Trader"] --> AG
 
-    subgraph D2["风险辩论 — 条件边，可多轮"]
+    subgraph D2["Risk debate — conditional edges, multi-round"]
         AG["Aggressive Analyst"] --> CO["Conservative Analyst"]
         CO --> NE["Neutral Analyst"]
         NE --> AG
@@ -109,7 +109,7 @@ flowchart TD
     CO --> PM
     NE --> PM
     PM["Portfolio Manager"] --> SG
-    SG["Swing Safety Gate<br/>确定性，非 LLM"] --> ENDN(["END"])
+    SG["Swing Safety Gate<br/>deterministic, not an LLM"] --> ENDN(["END"])
 
     classDef deep fill:#1f2937,color:#fff,stroke:#111
     classDef det fill:#374151,color:#fff,stroke:#111
@@ -117,40 +117,40 @@ flowchart TD
     class SG det
 ```
 
-深色节点用 **deep 模型**（Research Manager / Swing Trader / Portfolio Manager），其余全部用 **quick 模型**。最深色的 Safety Gate 不是 LLM。
+The dark nodes run the **deep** model (Research Manager, Swing Trader, Portfolio Manager); everything else runs the **quick** model. The darkest node, the safety gate, is not a model at all.
 
 ---
 
-## 两条不可越界的分工
+## Two lines the design does not cross
 
-**数字归确定性层，判断归委员会。**
-入场区间、止损、目标、`expected_reward_risk` 全部由 `packet_builder.py` 和 `plan.py` 从 ATR 几何算出。委员会只贡献 `action` / `thesis` / `counter_thesis` / `confidence` / `evidence_ids`。RR 是计算属性而非输入字段——否则 "RR ≥ 1.8" 这道闸就是模型给自己开许可证。
+**Arithmetic belongs to the deterministic layer; judgement belongs to the committee.**
+Entry zone, stop, targets and `expected_reward_risk` are all derived from ATR geometry in `packet_builder.py` and `plan.py`. The committee contributes only `action`, `thesis`, `counter_thesis`, `confidence` and `evidence_ids`. Reward/risk is a computed property rather than an input field — otherwise the "RR ≥ 1.8" gate would be the model writing its own permission slip. The only way to raise RR is to move the stop or the target, and both are visible commitments the geometry validators then check.
 
-**闸只判完整性与硬约束，不判交易好坏。**
-`SwingSafetyGate` 检查字段完整、PIT 安全、几何自洽（止损须低于入场区间下沿、入场区间不得远于 2 ATR）、账户硬限（单票 20% / 硬止损 15% / 单笔风险 3% / 最多 8 仓）。BLOCK 时**不改写** Portfolio Manager 的原文，账本同时记录 `decision=APPROVE, gate=BLOCK(...)`。
+**The gate judges completeness and hard constraints, never trade quality.**
+`SwingSafetyGate` checks that required fields are present, that the packet is PIT-safe, that the geometry is coherent (stop below the entry zone's lower edge; the zone no further than 2 ATR from the close), and that the account's hard limits hold (20% single name, 15% hard stop, 3% risk per trade, 8 positions). On BLOCK it does **not** rewrite the Portfolio Manager's text — the ledger records both layers honestly, as `decision=APPROVE, gate=BLOCK(...)`.
 
 ---
 
-## 关键文件
+## Where things live
 
-| 环节 | 路径 |
+| Stage | Path |
 | --- | --- |
-| 事件选股 | `src/v3/agents/investment/v3_tradingagents/av_selector.py` |
-| 事实包构造 | `src/v3/agents/investment/swing/packet_builder.py` |
-| 事实包契约 / blockers | `src/v3/agents/investment/swing/packet.py` |
-| 交易计划契约 | `src/v3/agents/investment/swing/plan.py` |
-| 委员会拓扑 | `src/v3/vendor/tradingagents_swing/graph/setup.py` |
-| 安全闸 | `src/v3/vendor/tradingagents_swing/graph/safety_gate.py` |
-| 决策映射 | `src/v3/agents/investment/v3_tradingagents/swing_source.py` |
-| 成交前新信息复核 | `src/v3/agents/investment/v3_tradingagents/entry_authorization.py` |
-| 容量 / 仓位 | `src/v3/agents/investment/v3_tradingagents/capital.py` |
-| 单票即席分析 | `src/v3/agents/investment/v3_tradingagents/adhoc.py` |
-| 独立 Web 应用 | `src/v3/api/v3_app.py` · `src/v3/web/v3.html` |
+| Event selection | `src/v3/agents/investment/v3_tradingagents/av_selector.py` |
+| Packet construction | `src/v3/agents/investment/swing/packet_builder.py` |
+| Packet contract / blockers | `src/v3/agents/investment/swing/packet.py` |
+| Trade plan contract | `src/v3/agents/investment/swing/plan.py` |
+| Committee topology | `src/v3/vendor/tradingagents_swing/graph/setup.py` |
+| Safety gate | `src/v3/vendor/tradingagents_swing/graph/safety_gate.py` |
+| Decision mapping | `src/v3/agents/investment/v3_tradingagents/swing_source.py` |
+| Pre-fill news revalidation | `src/v3/agents/investment/v3_tradingagents/entry_authorization.py` |
+| Capacity / sizing | `src/v3/agents/investment/v3_tradingagents/capital.py` |
+| Ad-hoc single-ticker run | `src/v3/agents/investment/v3_tradingagents/adhoc.py` |
+| Standalone web app | `src/v3/api/v3_app.py` · `src/v3/web/v3.html` |
 
 ---
 
-## 这个分支不含什么
+## What this branch is not
 
-只有 `src/v3/`。母仓库里的每日调度脚本（`scripts/phase13_v3_tradingagents_*.py`）、测试、runtime 生成物、设计文档都不在这里；母仓库历史带有超过 GitHub 100MB 上限的产物，所以这是一个无历史的快照提交。
+It carries `src/v3/` and nothing else. The daily runner scripts (`scripts/phase13_v3_tradingagents_*.py`), the tests, the runtime artifacts and the design docs stay in the parent repository, whose history holds files above GitHub's 100 MB limit — hence a single snapshot commit with no history.
 
-导入路径按 `PYTHONPATH=src` 组织，`v3.*` 可直接导入。
+Import paths assume `PYTHONPATH=src`, so `v3.*` imports resolve as-is.
